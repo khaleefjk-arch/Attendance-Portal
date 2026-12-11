@@ -3,234 +3,446 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Team Attendance & Leave Portal</title>
+  <title>PulseHR • Team Attendance & Leave Portal</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --primary: #2563eb;
-      --bg: #f1f5f9;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
+      --text-secondary: #475569;
+      --muted: #94a3b8;
       --border: #e2e8f0;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --warning-text: #92400e;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
     }
+
     * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       margin: 0;
       padding: 0;
+      -webkit-font-smoothing: antialiased;
     }
-    .hidden { display: none !important; }
-    .container { max-width: 1240px; margin: 1.75rem auto; padding: 0 1rem; }
 
-    .login-box {
-      max-width: 410px;
-      margin: 5rem auto;
+    .hidden { display: none !important; }
+    .container { max-width: 1320px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    /* SPLIT-SCREEN LOGIN */
+    .login-wrapper {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       background: var(--card);
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
     }
-    .login-box h2 { margin-top: 0; text-align: center; }
-    .form-group { margin-bottom: 1rem; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .login-hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+      color: #fff;
+      padding: 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-hero::after {
+      content: "";
+      position: absolute;
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      bottom: -120px; right: -100px;
+    }
+    .brand-mark {
+      display: flex; align-items: center; gap: 0.75rem;
+      font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .hero-copy h1 {
+      font-size: 2.4rem; line-height: 1.18; letter-spacing: -0.03em; margin: 0 0 1rem;
+    }
+    .hero-copy p {
+      color: #c7d2fe; font-size: 1.02rem; line-height: 1.6; max-width: 440px; margin: 0;
+    }
+    .hero-pills { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 2rem; }
+    .hero-pill {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+      padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; color: #e0e7ff;
+    }
+    .login-form-side {
+      display: flex; align-items: center; justify-content: center; padding: 2rem;
+      background: var(--bg);
+    }
+    .login-box {
+      width: 100%; max-width: 410px;
+      background: var(--card);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .login-box h2 { margin: 0 0 0.35rem; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .login-sub { color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 1.75rem; }
+
+    @media (max-width: 900px) {
+      .login-wrapper { grid-template-columns: 1fr; }
+      .login-hero { display: none; }
+    }
+
+    /* INPUTS & BUTTONS */
+    .form-group { margin-bottom: 1.1rem; }
+    label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 0.4rem;
+    }
     input, select {
       width: 100%;
-      padding: 0.6rem 0.75rem;
+      padding: 0.62rem 0.8rem;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.92rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    input:disabled, select:disabled { background: #f1f5f9; color: var(--muted); cursor: not-allowed; }
+
     button {
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 0.62rem 1.05rem;
-      border-radius: 6px;
+      padding: 0.62rem 1.1rem;
+      border-radius: 8px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
     }
-    button:hover { opacity: 0.92; }
+    button:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.secondary { background: #475569; }
-    button.warning { background: #d97706; }
-    button.success { background: #16a34a; }
-    button.danger { background: #dc2626; }
-    button.sm { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
+    button.secondary { background: #fff; color: var(--text-secondary); border: 1px solid var(--border); }
+    button.secondary:hover:not(:disabled) { background: #f8fafc; color: var(--text); }
+    button.warning { background: var(--warning-bg); color: var(--warning-text); border: 1px solid #fde68a; }
+    button.warning:hover:not(:disabled) { background: #fef3c7; }
+    button.success { background: var(--success); color: #fff; }
+    button.success:hover:not(:disabled) { background: #059669; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.danger:hover:not(:disabled) { background: #dc2626; }
+    button.ghost-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; }
+    button.ghost-danger:hover:not(:disabled) { background: #fee2e2; }
+    button.sm { padding: 0.38rem 0.68rem; font-size: 0.78rem; border-radius: 6px; }
 
+    /* TOPBAR & PILL TABS */
     .topbar {
-      background: var(--card);
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 0.9rem 2rem;
+      padding: 0.85rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
     }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-    .tab-btn { background: #e2e8f0; color: var(--text); }
-    .tab-btn.active { background: var(--primary); color: #fff; }
+    .user-chip { display: flex; align-items: center; gap: 0.75rem; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 700; font-size: 0.88rem;
+      display: flex; align-items: center; justify-content: center;
+    }
 
+    .nav-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.75rem;
+    }
+    .tabs {
+      display: inline-flex; gap: 0.35rem; flex-wrap: wrap;
+      background: #e2e8f0; padding: 0.3rem; border-radius: 10px;
+    }
+    .tab-btn {
+      background: transparent; color: var(--text-secondary);
+      padding: 0.5rem 0.95rem; border-radius: 7px; font-size: 0.84rem;
+    }
+    .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.55); color: var(--text); transform: none; }
+    .tab-btn.active {
+      background: #fff; color: var(--primary);
+      box-shadow: var(--shadow-sm); transform: none;
+    }
+
+    /* CARDS & KPI GRID */
     .card {
       background: var(--card);
-      border-radius: 10px;
-      padding: 1.4rem;
+      border-radius: var(--radius);
+      padding: 1.5rem;
       border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
       margin-bottom: 1.5rem;
       overflow-x: auto;
     }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.15rem;
+    }
+    .card-header h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.01em; }
+
     .grid-kpi {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 1rem;
       margin-bottom: 1.5rem;
     }
     .stat-card {
       background: var(--card);
-      padding: 1.15rem;
-      border-radius: 10px;
+      padding: 1.25rem;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .stat-card h4 { margin: 0 0 0.4rem; font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
-    .stat-card .val { font-size: 1.55rem; font-weight: 700; }
-    .low-bal { border-left: 4px solid #dc2626; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-card h4 {
+      margin: 0 0 0.5rem; font-size: 0.74rem; font-weight: 600;
+      color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .stat-card .val { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .stat-card small { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.78rem; }
+    .low-bal { border-left: 4px solid var(--danger); background: #fffafa; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 0.7rem 0.65rem; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); }
+    /* FILTER BAR & TABLES */
+    .filter-bar {
+      display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;
+      background: #f8fafc; padding: 0.75rem; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 1rem;
+    }
+    .filter-bar input, .filter-bar select {
+      width: auto; min-width: 155px; background: #fff;
+      font-size: 0.83rem; padding: 0.46rem 0.65rem;
+    }
 
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th {
+      padding: 0.75rem 0.75rem; border-bottom: 1px solid var(--border);
+      text-align: left; background: #f8fafc;
+      font-size: 0.73rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-secondary);
+    }
+    td { padding: 0.8rem 0.75rem; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover { background: #f8fafc; }
+
+    /* BADGES & BANNERS */
     .badge {
-      padding: 0.22rem 0.55rem;
+      padding: 0.25rem 0.62rem;
       border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
     }
-    .badge-Pending { background: #fef9c3; color: #854d0e; }
-    .badge-Approved { background: #dcfce7; color: #166534; }
-    .badge-Rejected { background: #fee2e2; color: #991b1b; }
-    .badge-Warn { background: #ffedd5; color: #9a3412; }
+    .badge-Pending { background: var(--warning-bg); color: var(--warning-text); border: 1px solid #fde68a; }
+    .badge-Approved { background: var(--success-bg); color: var(--success-text); border: 1px solid #a7f3d0; }
+    .badge-Rejected { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; }
+    .badge-Warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+    .badge-Indigo { background: var(--primary-soft); color: var(--primary); border: 1px solid #c7d2fe; }
 
     .banner-block {
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-      padding: 0.85rem 1rem;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
+      background: var(--danger-bg); border: 1px solid #fca5a5; color: var(--danger-text);
+      padding: 0.9rem 1.1rem; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
+      margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.6rem;
     }
     .banner-warn {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      padding: 0.75rem 1rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      margin-bottom: 1rem;
+      background: var(--warning-bg); border: 1px solid #fde68a; color: var(--warning-text);
+      padding: 0.8rem 1.1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.1rem;
     }
 
+    /* MODAL & LOADER */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; z-index: 900;
     }
     .modal-card {
-      background: #fff; padding: 1.75rem; border-radius: 10px; width: 90%; max-width: 380px;
+      background: #fff; padding: 1.75rem; border-radius: 14px;
+      width: 90%; max-width: 390px; box-shadow: var(--shadow-lg);
     }
     #loader {
-      position: fixed; inset: 0; background: rgba(255,255,255,0.75);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 1.1rem; z-index: 999;
+      position: fixed; inset: 0; background: rgba(248, 250, 252, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.75rem; font-weight: 600; font-size: 0.95rem; color: var(--primary); z-index: 999;
     }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid #c7d2fe;
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
 
-<div id="loader" class="hidden">Syncing with Google Sheets...</div>
+<div id="loader" class="hidden">
+  <div class="spinner"></div>
+  <div>Syncing with Google Sheets...</div>
+</div>
 
+<!-- CHANGE PASSWORD MODAL -->
 <div id="passModal" class="modal-backdrop hidden">
   <div class="modal-card">
-    <h3 style="margin-top:0;">Change Password</h3>
+    <h3 style="margin:0 0 0.25rem;">Update Password</h3>
+    <p style="margin:0 0 1.25rem; font-size:0.83rem; color:var(--text-secondary);">Choose a strong password with at least 6 characters.</p>
     <div class="form-group"><label>Current Password</label><input type="password" id="oldPassInput"></div>
-    <div class="form-group"><label>New Password (min 6 chars)</label><input type="password" id="newPassInput"></div>
+    <div class="form-group"><label>New Password</label><input type="password" id="newPassInput"></div>
     <div class="form-group"><label>Confirm New Password</label><input type="password" id="confirmPassInput"></div>
-    <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+    <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1.25rem;">
       <button class="secondary sm" onclick="closePassModal()">Cancel</button>
-      <button class="success sm" onclick="submitPasswordChange()">Update Password</button>
+      <button class="sm" onclick="submitPasswordChange()">Save Password</button>
     </div>
   </div>
 </div>
 
-<div id="loginView" class="login-box">
-  <h2>Attendance & Leave Portal</h2>
-  <div class="form-group">
-    <label>Role</label>
-    <select id="loginRole">
-      <option value="agent">Agent</option>
-      <option value="admin">Manager / Team Lead (Admin)</option>
-    </select>
+<!-- SPLIT-SCREEN LOGIN VIEW -->
+<div id="loginView" class="login-wrapper">
+  <div class="login-hero">
+    <div class="brand-mark">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <span>PulseHR Workforce</span>
+    </div>
+    <div class="hero-copy">
+      <h1>Smart Shift Tracking & Leave Governance</h1>
+      <p>Real-time attendance punches, automated monthly & annual leave accruals, blackout protection, and team shrinkage guardrails in one unified workspace.</p>
+      <div class="hero-pills">
+        <span class="hero-pill">Live Shift Punches</span>
+        <span class="hero-pill">1.5/mo ML Accrual</span>
+        <span class="hero-pill">15% Shrinkage Cap</span>
+        <span class="hero-pill">Blackout Enforcement</span>
+      </div>
+    </div>
+    <div style="font-size:0.8rem; color:#a5b4fc;">Connected to Live Google Sheets Backend</div>
   </div>
-  <div class="form-group">
-    <label>Full Name (Username)</label>
-    <input type="text" id="loginUser" placeholder="e.g., Priya Nair or Ritu Kapoor">
+
+  <div class="login-form-side">
+    <div class="login-box">
+      <h2>Sign in to Portal</h2>
+      <p class="login-sub">Enter your credentials to access your workspace.</p>
+      <div class="form-group">
+        <label>Workspace Role</label>
+        <select id="loginRole">
+          <option value="agent">Agent</option>
+          <option value="admin">Manager / Team Lead (Admin)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Full Name (Username)</label>
+        <input type="text" id="loginUser" placeholder="e.g., Priya Nair or Ritu Kapoor">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Default: Password@123" onkeydown="if(event.key==='Enter') handleLogin()">
+      </div>
+      <button style="width:100%; padding:0.75rem; font-size:0.95rem; margin-top:0.4rem;" onclick="handleLogin()">Sign In</button>
+      <p style="font-size:0.78rem; color:var(--muted); text-align:center; margin:1.25rem 0 0;">
+        Forgot password? Contact your supervisor to reset it to <code>Password@123</code>.
+      </p>
+    </div>
   </div>
-  <div class="form-group">
-    <label>Password</label>
-    <input type="password" id="loginPass" placeholder="Default: Password@123">
-  </div>
-  <button style="width:100%;" onclick="handleLogin()">Login</button>
-  <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:1rem;">
-    Forgot password? Contact your supervisor to reset it to <code>Password@123</code>.
-  </p>
 </div>
 
+<!-- APP SHELL -->
 <div id="appShell" class="hidden">
   <div class="topbar">
-    <div>
-      <strong id="welcomeUser">Welcome</strong>
-      <span id="roleTag" class="badge badge-Approved" style="margin-left:8px;"></span>
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar">U</div>
+      <div>
+        <div style="font-weight:700; font-size:0.95rem;" id="welcomeUser">Welcome</div>
+        <span id="roleTag" class="badge badge-Indigo" style="margin-top:2px;"></span>
+      </div>
     </div>
-    <div style="display:flex; gap:0.5rem;">
-      <button class="warning sm" onclick="openPassModal()">Change Password</button>
-      <button class="secondary sm" onclick="loadData()">Refresh</button>
-      <button class="danger sm" onclick="logout()">Logout</button>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <button class="secondary sm" onclick="openPassModal()">Change Password</button>
+      <button class="secondary sm" onclick="loadData()">Sync Data</button>
+      <button class="ghost-danger sm" onclick="logout()">Sign Out</button>
     </div>
   </div>
 
   <div class="container">
     <!-- AGENT VIEW -->
     <div id="agentView" class="hidden">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchAgentTab('punchTab', this)">1. Punch In / Punch Out</button>
-        <button class="tab-btn" onclick="switchAgentTab('requestTab', this)">2. Request Leave / WFH</button>
-        <button class="tab-btn" onclick="switchAgentTab('trackerTab', this)">3. Leave Tracker & Balances</button>
+      <div class="nav-bar">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchAgentTab('punchTab', this)">Punch In / Out</button>
+          <button class="tab-btn" onclick="switchAgentTab('requestTab', this)">Request Leave / WFH</button>
+          <button class="tab-btn" onclick="switchAgentTab('trackerTab', this)">Balances & History</button>
+        </div>
       </div>
 
+      <!-- TAB 1: PUNCH -->
       <div id="punchTab" class="card">
-        <h3>Shift Time Tracker</h3>
-        <p id="activeShiftStatus" style="color: var(--muted);"></p>
-        <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin-bottom:1.5rem;">
-          <select id="punchModeSelect" style="width:180px;">
-            <option value="Present">Present (In-Office)</option>
-            <option value="WFH">WFH (Work From Home)</option>
-            <option value="Half-Day">Half-Day Present</option>
-          </select>
-          <button id="btnPunchIn" class="success" onclick="punchIn()">Punch In</button>
-          <button id="btnPunchOut" class="danger" onclick="punchOut()" disabled>Punch Out</button>
+        <div class="card-header">
+          <div>
+            <h3>Shift Time Tracker</h3>
+            <p id="activeShiftStatus" style="margin:0.3rem 0 0; font-size:0.86rem; color:var(--text-secondary);"></p>
+          </div>
+          <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
+            <select id="punchModeSelect" style="width:190px;">
+              <option value="Present">Present (In-Office)</option>
+              <option value="WFH">WFH (Work From Home)</option>
+              <option value="Half-Day">Half-Day Present</option>
+            </select>
+            <button id="btnPunchIn" class="success" onclick="punchIn()">Punch In</button>
+            <button id="btnPunchOut" class="danger" onclick="punchOut()" disabled>Punch Out</button>
+          </div>
         </div>
-        <h4>Your Shift Logs</h4>
         <table>
-          <thead><tr><th>Date</th><th>Mode</th><th>Punch In</th><th>Punch Out</th><th>Total Hours</th></tr></thead>
+          <thead><tr><th>Date</th><th>Work Mode</th><th>Punch In</th><th>Punch Out</th><th>Total Hours</th></tr></thead>
           <tbody id="agentPunchTable"></tbody>
         </table>
       </div>
 
+      <!-- TAB 2: REQUEST -->
       <div id="requestTab" class="card hidden">
-        <h3>Submit Leave / Attendance Request</h3>
+        <div class="card-header">
+          <h3>New Leave or Attendance Request</h3>
+        </div>
         <div id="blackoutBlockBanner" class="banner-block hidden">
           This date is restricted due to a blackout event. Contact your supervisor for further issues.
         </div>
@@ -259,29 +471,45 @@
             <input type="date" id="leaveTo" onchange="validateAgentRequest()">
           </div>
           <div class="form-group">
-            <label>Number of Days</label>
+            <label>Total Days</label>
             <input type="number" step="0.5" min="0.5" id="leaveDays" value="1" oninput="validateAgentRequest()">
           </div>
         </div>
         <div class="form-group">
-          <label>Reason</label>
-          <input type="text" id="leaveReason" placeholder="Enter reason">
+          <label>Reason / Notes</label>
+          <input type="text" id="leaveReason" placeholder="Briefly describe the reason for your request...">
         </div>
         <button id="btnSubmitLeave" onclick="submitLeave()">Submit Request</button>
       </div>
 
+      <!-- TAB 3: TRACKER -->
       <div id="trackerTab" class="hidden">
         <div class="grid-kpi">
-          <div class="stat-card" id="cardCL"><h4>CL Available</h4><div class="val" id="balCL">0</div><small id="subCL"></small></div>
-          <div class="stat-card" id="cardSL"><h4>SL Available</h4><div class="val" id="balSL">0</div><small id="subSL"></small></div>
-          <div class="stat-card" id="cardEL"><h4>EL Available</h4><div class="val" id="balEL">0</div><small id="subEL"></small></div>
-          <div class="stat-card" id="cardML"><h4>ML (1.5 / mo)</h4><div class="val" id="balML">0</div><small id="subML"></small></div>
+          <div class="stat-card" id="cardCL"><h4>Casual Leave (CL)</h4><div class="val" id="balCL">0</div><small id="subCL"></small></div>
+          <div class="stat-card" id="cardSL"><h4>Sick Leave (SL)</h4><div class="val" id="balSL">0</div><small id="subSL"></small></div>
+          <div class="stat-card" id="cardEL"><h4>Earned Leave (EL)</h4><div class="val" id="balEL">0</div><small id="subEL"></small></div>
+          <div class="stat-card" id="cardML"><h4>Menstrual (1.5/mo)</h4><div class="val" id="balML">0</div><small id="subML"></small></div>
           <div class="stat-card" id="cardCO"><h4>Comp-Off (CO)</h4><div class="val" id="balCO">0</div><small id="subCO"></small></div>
-          <div class="stat-card"><h4>LOP / Unplanned</h4><div class="val" style="color:#dc2626;" id="balLOP">0</div><small>Unpaid days</small></div>
+          <div class="stat-card"><h4>LOP / Unplanned</h4><div class="val" style="color:var(--danger);" id="balLOP">0</div><small>Unpaid days logged</small></div>
         </div>
 
         <div class="card">
-          <h3>Leave & Request History</h3>
+          <div class="card-header"><h3>Request History</h3></div>
+          <div class="filter-bar">
+            <select id="agHistTypeFilter" onchange="renderAgentDashboard()">
+              <option value="All">All Types</option>
+              <option value="CL">CL</option><option value="SL">SL</option><option value="EL">EL</option>
+              <option value="ML">ML</option><option value="CO">CO</option><option value="WFH">WFH</option>
+              <option value="Half-Day">Half-Day</option><option value="LOP">LOP</option>
+            </select>
+            <select id="agHistStatusFilter" onchange="renderAgentDashboard()">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <button class="secondary sm" onclick="resetAgentFilters()">Reset</button>
+          </div>
           <table>
             <thead><tr><th>Applied</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Reviewed By</th></tr></thead>
             <tbody id="agentLeaveHistory"></tbody>
@@ -292,49 +520,89 @@
 
     <!-- ADMIN VIEW -->
     <div id="adminView" class="hidden">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('adminDashTab', this)">Executive Overview & Approvals</button>
-        <button class="tab-btn" onclick="switchAdminTab('adminAgentsTab', this)">Agent Roster & Quotas</button>
-        <button class="tab-btn" onclick="switchAdminTab('adminPunchesTab', this)">Shift Punches & Backdate</button>
-        <button class="tab-btn" onclick="switchAdminTab('adminBlackoutTab', this)">Blackout Dates</button>
-        <button class="tab-btn" onclick="switchAdminTab('adminLeadsTab', this)">Managers & Team Leads</button>
-        <button class="secondary" style="margin-left:auto;" onclick="downloadFullReport()">Export CSV</button>
+      <div class="nav-bar">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchAdminTab('adminDashTab', this)">Overview & Approvals</button>
+          <button class="tab-btn" onclick="switchAdminTab('adminAgentsTab', this)">Roster & Quotas</button>
+          <button class="tab-btn" onclick="switchAdminTab('adminPunchesTab', this)">Shift Punches</button>
+          <button class="tab-btn" onclick="switchAdminTab('adminBlackoutTab', this)">Blackout Dates</button>
+          <button class="tab-btn" onclick="switchAdminTab('adminLeadsTab', this)">Managers & Leads</button>
+        </div>
+        <button class="secondary" onclick="downloadFullReport()">Export CSV Report</button>
       </div>
 
+      <!-- ADMIN TAB 1: DASHBOARD -->
       <div id="adminDashTab">
-        <div class="card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+        <div class="card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.15rem 1.5rem;">
           <div>
-            <h3 style="margin:0;">Executive Snapshot</h3>
-            <small style="color:var(--muted);">15% Max Daily Shift Shrinkage Guardrail Active</small>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <h3 style="margin:0; font-size:1.05rem;">Executive Snapshot</h3>
+              <span id="teamScopeBadge" class="badge badge-Indigo"></span>
+            </div>
+            <small style="color:var(--text-secondary);">15% Max Daily Shift Shrinkage Guardrail Active</small>
           </div>
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <label style="margin:0;">Snapshot Date:</label>
-            <input type="date" id="snapshotDate" style="width:170px;" onchange="renderAdminDashboard()">
+          <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+            <div id="superTeamFilterWrap" style="display:flex; align-items:center; gap:0.45rem;">
+              <label style="margin:0;">Team:</label>
+              <select id="adminTeamFilter" style="width:155px;" onchange="renderAdminDashboard()">
+                <option value="All">All Teams</option>
+                <option value="Support">Support</option>
+                <option value="Sales">Sales</option>
+                <option value="Operations">Operations</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <label style="margin:0;">Date:</label>
+              <input type="date" id="snapshotDate" style="width:165px;" onchange="renderAdminDashboard()">
+            </div>
           </div>
         </div>
 
         <div class="grid-kpi">
           <div class="stat-card"><h4>Active Agents</h4><div class="val" id="kpiActive">0</div></div>
-          <div class="stat-card"><h4>Present / WFH</h4><div class="val" style="color:#16a34a;" id="kpiPresent">0</div></div>
+          <div class="stat-card"><h4>Present / WFH</h4><div class="val" style="color:var(--success);" id="kpiPresent">0</div></div>
           <div class="stat-card"><h4>Approved Leaves</h4><div class="val" id="kpiLeaves">0</div></div>
-          <div class="stat-card" id="kpiShrinkCard"><h4>Daily Shrinkage %</h4><div class="val" id="kpiShrinkage">0%</div><small>Cap: 15.0%</small></div>
-          <div class="stat-card"><h4>Pending Approvals</h4><div class="val" style="color:#d97706;" id="kpiPending">0</div></div>
-          <div class="stat-card"><h4>Flagged Requests</h4><div class="val" style="color:#dc2626;" id="kpiFlagged">0</div></div>
+          <div class="stat-card" id="kpiShrinkCard"><h4>Daily Shrinkage</h4><div class="val" id="kpiShrinkage">0%</div><small>Guardrail Cap: 15.0%</small></div>
+          <div class="stat-card"><h4>Pending Queue</h4><div class="val" style="color:var(--warning);" id="kpiPending">0</div></div>
+          <div class="stat-card"><h4>Flagged Items</h4><div class="val" style="color:var(--danger);" id="kpiFlagged">0</div></div>
         </div>
 
         <div class="card">
-          <h3>Leave & Attendance Approval Queue</h3>
+          <div class="card-header"><h3>Leave & Attendance Approval Queue</h3></div>
+          <div class="filter-bar">
+            <input type="text" id="fltLeaveSearch" placeholder="Search Agent Name..." oninput="renderAdminDashboard()">
+            <select id="fltLeaveType" onchange="renderAdminDashboard()">
+              <option value="All">All Types</option>
+              <option value="CL">CL</option><option value="SL">SL</option><option value="EL">EL</option>
+              <option value="ML">ML</option><option value="CO">CO</option><option value="WFH">WFH</option>
+              <option value="Half-Day">Half-Day</option><option value="LOP">LOP</option><option value="Unplanned">Unplanned</option>
+            </select>
+            <select id="fltLeaveStatus" onchange="renderAdminDashboard()">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending Only</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <select id="fltLeaveFlag" onchange="renderAdminDashboard()">
+              <option value="All">All Flags</option>
+              <option value="Flagged">Flagged Only</option>
+              <option value="Clear">Clear Only</option>
+            </select>
+            <input type="date" id="fltLeaveDate" title="Active on date" onchange="renderAdminDashboard()">
+            <button class="secondary sm" onclick="resetAdminFilters('leaves')">Reset</button>
+          </div>
           <table>
             <thead>
-              <tr><th>Agent</th><th>Team</th><th>Type</th><th>Dates</th><th>Days</th><th>Validation Check</th><th>Status</th><th>Reviewed By</th><th>Action</th></tr>
+              <tr><th>Agent</th><th>Team</th><th>Type</th><th>Dates</th><th>Days</th><th>Validation</th><th>Status</th><th>Reviewed By</th><th>Action</th></tr>
             </thead>
             <tbody id="adminLeaveTable"></tbody>
           </table>
         </div>
       </div>
 
+      <!-- ADMIN TAB 2: ROSTER -->
       <div id="adminAgentsTab" class="card hidden">
-        <h3>Add New Agent (Default Password: <code>Password@123</code>)</h3>
+        <div class="card-header"><h3>Onboard New Agent <span style="font-weight:400; font-size:0.82rem; color:var(--text-secondary);">(Default PW: <code>Password@123</code>)</span></h3></div>
         <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
           <input type="text" id="newAgId" placeholder="ID (AGT-012)">
           <input type="text" id="newAgName" placeholder="Full Name">
@@ -346,13 +614,38 @@
           <button onclick="adminAddAgent()">+ Add Agent</button>
         </div>
 
-        <h3 style="margin-top:1.5rem;">Agent Roster & Hybrid Leave Balances</h3>
-        <p style="font-size:0.82rem; color:var(--muted);">CL/SL/EL/CO use Opening Quotas; ML accrues at 1.5/month from Join Month (Female). Excess approved days auto-convert to LOP.</p>
+        <div class="card-header" style="margin-top:1.75rem;">
+          <div>
+            <h3>Agent Roster & Hybrid Leave Balances</h3>
+            <small style="color:var(--text-secondary);">CL/SL/EL/CO use Annual Opening Quotas; ML accrues at 1.5/mo from Join Month (Female). Excess days auto-convert to LOP.</small>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="fltRosterSearch" placeholder="Search Name or ID..." oninput="renderAdminDashboard()">
+          <select id="fltRosterShift" onchange="renderAdminDashboard()">
+            <option value="All">All Shifts</option>
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Night">Night</option>
+          </select>
+          <select id="fltRosterGender" onchange="renderAdminDashboard()">
+            <option value="All">All Genders</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+          <select id="fltRosterLowBal" onchange="renderAdminDashboard()">
+            <option value="All">All Balances</option>
+            <option value="Low">Low Balance (&le; 2 CL/SL/EL)</option>
+            <option value="HasLOP">Has LOP Days (&gt; 0)</option>
+          </select>
+          <button class="secondary sm" onclick="resetAdminFilters('roster')">Reset</button>
+        </div>
+
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>ID</th><th>Name</th><th>Team</th><th>Gender</th><th>Join</th>
+                <th>ID</th><th>Name</th><th>Team</th><th>Shift</th><th>Gender</th><th>Join</th>
                 <th>CL Avail (Used)</th><th>SL Avail (Used)</th><th>EL Avail (Used)</th>
                 <th>ML Avail (Used)</th><th>CO Avail (Open)</th><th>LOP</th><th>Actions</th>
               </tr>
@@ -362,8 +655,9 @@
         </div>
       </div>
 
+      <!-- ADMIN TAB 3: PUNCHES -->
       <div id="adminPunchesTab" class="card hidden">
-        <h3>Log Manual / Previous Day Attendance</h3>
+        <div class="card-header"><h3>Log Manual / Backdated Attendance</h3></div>
         <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
           <select id="manPunchAgent"></select>
           <input type="date" id="manPunchDate">
@@ -373,15 +667,32 @@
           <button onclick="adminAddManualPunch()">+ Save Log</button>
         </div>
 
-        <h3 style="margin-top:1.5rem;">All Attendance Punch Logs</h3>
+        <div class="card-header" style="margin-top:1.75rem;"><h3>Attendance Punch Logs</h3></div>
+        <div class="filter-bar">
+          <input type="text" id="fltPunchSearch" placeholder="Search Agent Name..." oninput="renderAdminDashboard()">
+          <input type="date" id="fltPunchDate" onchange="renderAdminDashboard()">
+          <select id="fltPunchMode" onchange="renderAdminDashboard()">
+            <option value="All">All Modes</option>
+            <option value="Present">Present</option>
+            <option value="WFH">WFH</option>
+            <option value="Half-Day">Half-Day</option>
+          </select>
+          <select id="fltPunchStatus" onchange="renderAdminDashboard()">
+            <option value="All">All Punch States</option>
+            <option value="Active">Active (On Shift)</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <button class="secondary sm" onclick="resetAdminFilters('punches')">Reset</button>
+        </div>
         <table>
           <thead><tr><th>Date</th><th>Agent</th><th>Team</th><th>Mode</th><th>Punch In</th><th>Punch Out</th><th>Hours</th></tr></thead>
           <tbody id="adminPunchTable"></tbody>
         </table>
       </div>
 
+      <!-- ADMIN TAB 4: BLACKOUTS -->
       <div id="adminBlackoutTab" class="card hidden">
-        <h3>Add Restricted / Blackout Date</h3>
+        <div class="card-header"><h3>Configure Restricted / Blackout Date</h3></div>
         <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
           <input type="date" id="boDate">
           <input type="text" id="boReason" placeholder="Event / Reason">
@@ -391,15 +702,24 @@
           <button onclick="adminAddBlackout()">+ Add Blackout</button>
         </div>
 
-        <h3 style="margin-top:1.5rem;">Configured Blackout Dates</h3>
+        <div class="card-header" style="margin-top:1.75rem;"><h3>Active Blackout Schedule</h3></div>
+        <div class="filter-bar">
+          <select id="fltBoLevel" onchange="renderAdminDashboard()">
+            <option value="All">All Restriction Levels</option>
+            <option value="Hard Block">Hard Block</option>
+            <option value="Capped">Capped</option>
+          </select>
+          <button class="secondary sm" onclick="resetAdminFilters('blackouts')">Reset</button>
+        </div>
         <table>
           <thead><tr><th>Date</th><th>Reason</th><th>Affected Team</th><th>Max Allowed Off</th><th>Restriction Level</th></tr></thead>
           <tbody id="adminBlackoutTable"></tbody>
         </table>
       </div>
 
+      <!-- ADMIN TAB 5: ADMINS -->
       <div id="adminLeadsTab" class="card hidden">
-        <h3>Add Manager or Team Lead (Default Password: <code>Password@123</code>)</h3>
+        <div class="card-header"><h3>Add Manager or Team Lead <span style="font-weight:400; font-size:0.82rem; color:var(--text-secondary);">(Default PW: <code>Password@123</code>)</span></h3></div>
         <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
           <input type="text" id="newAdmId" placeholder="ID (ADM-06)">
           <input type="text" id="newAdmName" placeholder="Full Name">
@@ -408,9 +728,9 @@
           <button onclick="adminAddLead()">+ Add Admin</button>
         </div>
 
-        <h3 style="margin-top:1.5rem;">Active Managers & Team Leads</h3>
+        <div class="card-header" style="margin-top:1.75rem;"><h3>Managers & Team Leads</h3></div>
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Team</th><th>Reset Password</th></tr></thead>
+          <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Team</th><th>Security</th></tr></thead>
           <tbody id="adminLeadsTable"></tbody>
         </table>
       </div>
@@ -433,12 +753,57 @@
     document.getElementById("loader").classList.toggle("hidden", !show);
   }
 
+  function getInitials(name) {
+    return String(name || "U").trim().split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+  }
+
   function getMonthsAccrued(joinMonthStr) {
     if (!joinMonthStr) return 1;
     const parts = String(joinMonthStr).split("-").map(Number);
     const now = new Date();
     const diff = (now.getFullYear() - parts[0]) * 12 + (now.getMonth() + 1 - parts[1]) + 1;
     return Math.max(1, diff);
+  }
+
+  function getActiveTeamScope() {
+    if (!currentUser || currentUser.role !== "admin") return "All";
+    const assigned = String(currentUser.userObj.Team || "All").trim();
+    if (assigned.toLowerCase() !== "all") return assigned;
+    return document.getElementById("adminTeamFilter").value || "All";
+  }
+
+  function matchesTeamScope(itemTeam, scope) {
+    if (scope.toLowerCase() === "all") return true;
+    return String(itemTeam || "").toLowerCase() === scope.toLowerCase();
+  }
+
+  function resetAgentFilters() {
+    document.getElementById("agHistTypeFilter").value = "All";
+    document.getElementById("agHistStatusFilter").value = "All";
+    renderAgentDashboard();
+  }
+
+  function resetAdminFilters(section) {
+    if (section === "leaves") {
+      document.getElementById("fltLeaveSearch").value = "";
+      document.getElementById("fltLeaveType").value = "All";
+      document.getElementById("fltLeaveStatus").value = "All";
+      document.getElementById("fltLeaveFlag").value = "All";
+      document.getElementById("fltLeaveDate").value = "";
+    } else if (section === "roster") {
+      document.getElementById("fltRosterSearch").value = "";
+      document.getElementById("fltRosterShift").value = "All";
+      document.getElementById("fltRosterGender").value = "All";
+      document.getElementById("fltRosterLowBal").value = "All";
+    } else if (section === "punches") {
+      document.getElementById("fltPunchSearch").value = "";
+      document.getElementById("fltPunchDate").value = "";
+      document.getElementById("fltPunchMode").value = "All";
+      document.getElementById("fltPunchStatus").value = "All";
+    } else if (section === "blackouts") {
+      document.getElementById("fltBoLevel").value = "All";
+    }
+    renderAdminDashboard();
   }
 
   async function loadData() {
@@ -462,6 +827,7 @@
           renderAgentDashboard();
         } else {
           currentUser.userObj = state.admins.find(a => String(a.Name).toLowerCase() === currentUser.name.toLowerCase());
+          configureAdminTeamControls();
           renderAdminDashboard();
         }
       }
@@ -479,6 +845,25 @@
     } catch (err) {
       alert("Action failed: " + err.message);
       showLoader(false);
+    }
+  }
+
+  function configureAdminTeamControls() {
+    const assigned = String(currentUser.userObj.Team || "All").trim();
+    const isSuper = assigned.toLowerCase() === "all";
+    document.getElementById("superTeamFilterWrap").classList.toggle("hidden", !isSuper);
+
+    if (!isSuper) {
+      document.getElementById("newAgTeam").value = assigned;
+      document.getElementById("newAgTeam").disabled = true;
+      document.getElementById("boTeam").value = assigned;
+      document.getElementById("boTeam").disabled = true;
+      document.getElementById("newAdmTeam").value = assigned;
+      document.getElementById("newAdmTeam").disabled = true;
+    } else {
+      document.getElementById("newAgTeam").disabled = false;
+      document.getElementById("boTeam").disabled = false;
+      document.getElementById("newAdmTeam").disabled = false;
     }
   }
 
@@ -500,8 +885,10 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("adminView").classList.remove("hidden");
-      document.getElementById("welcomeUser").textContent = "Welcome, " + found.Name;
-      document.getElementById("roleTag").textContent = found.Designation + " (" + found.Team + ")";
+      document.getElementById("userAvatar").textContent = getInitials(found.Name);
+      document.getElementById("welcomeUser").textContent = found.Name;
+      document.getElementById("roleTag").textContent = found.Designation + " • " + found.Team;
+      configureAdminTeamControls();
       renderAdminDashboard();
     } else {
       const found = state.agents.find(a => String(a.Name).toLowerCase() === user.toLowerCase());
@@ -514,8 +901,9 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("agentView").classList.remove("hidden");
-      document.getElementById("welcomeUser").textContent = "Welcome, " + found.Name;
-      document.getElementById("roleTag").textContent = found.ID + " • " + found.Team;
+      document.getElementById("userAvatar").textContent = getInitials(found.Name);
+      document.getElementById("welcomeUser").textContent = found.Name;
+      document.getElementById("roleTag").textContent = found.ID + " • " + found.Team + " (" + found.Shift + ")";
       renderAgentDashboard();
     }
   }
@@ -596,7 +984,6 @@
     }
     return dates;
   }
-
   function validateAgentRequest() {
     const ag = currentUser.userObj;
     const bal = getAgentBalances(ag);
@@ -636,12 +1023,13 @@
     }
 
     if (fromDate && ["CL", "SL", "EL", "ML", "CO", "LOP"].includes(type)) {
-      const activeCount = state.agents.filter(a => String(a.Status).toLowerCase() === "active").length || 1;
+      const teamAgents = state.agents.filter(a => String(a.Status).toLowerCase() === "active" && String(a.Team).toLowerCase() === String(ag.Team).toLowerCase());
+      const activeCount = teamAgents.length || 1;
       const alreadyOff = state.leaves.filter(l =>
-        String(l.Status).startsWith("Approved") && l.FromDate <= fromDate && l.ToDate >= fromDate
+        String(l.Status).startsWith("Approved") && String(l.Team).toLowerCase() === String(ag.Team).toLowerCase() && l.FromDate <= fromDate && l.ToDate >= fromDate
       ).length;
       if ((alreadyOff + 1) / activeCount > SHRINKAGE_CAP) {
-        warnings.push("Daily shift shrinkage exceeds 15% cap — flagged for Manager review.");
+        warnings.push("Team daily shift shrinkage exceeds 15% cap — flagged for Manager review.");
         if (validationFlag === "Clear") validationFlag = "REVIEW - Shift Cap";
       }
     }
@@ -674,34 +1062,41 @@
     document.getElementById("btnPunchIn").disabled = !!openPunch;
     document.getElementById("btnPunchOut").disabled = !openPunch;
     document.getElementById("activeShiftStatus").textContent = openPunch
-      ? "Currently Punched In (" + openPunch.Mode + ") since " + openPunch.PunchIn + " on " + openPunch.Date
-      : "You are currently Punched Out.";
+      ? "Active shift (" + openPunch.Mode + ") started at " + openPunch.PunchIn + " on " + openPunch.Date
+      : "You are currently clocked out.";
 
     document.getElementById("agentPunchTable").innerHTML = myPunches.slice().reverse().map(p =>
-      "<tr><td>" + p.Date + "</td><td>" + p.Mode + "</td><td>" + p.PunchIn + "</td><td>" + (p.PunchOut || "<em>Active</em>") + "</td><td><strong>" + (p.DurationHours || "-") + "</strong></td></tr>"
+      "<tr><td>" + p.Date + "</td><td><span class='badge badge-Indigo'>" + p.Mode + "</span></td><td>" + p.PunchIn + "</td><td>" + (p.PunchOut || "<span class='badge badge-Approved'>Active</span>") + "</td><td><strong>" + (p.DurationHours || "—") + "</strong></td></tr>"
     ).join("");
 
     document.getElementById("balCL").textContent = bal.clRem.toFixed(1);
-    document.getElementById("subCL").textContent = "Open: " + ag.CL_Open + " | Used: " + ag.CL_Used;
+    document.getElementById("subCL").textContent = "Open: " + ag.CL_Open + " • Used: " + ag.CL_Used;
     document.getElementById("cardCL").classList.toggle("low-bal", bal.clRem <= 2);
 
     document.getElementById("balSL").textContent = bal.slRem.toFixed(1);
-    document.getElementById("subSL").textContent = "Open: " + ag.SL_Open + " | Used: " + ag.SL_Used;
+    document.getElementById("subSL").textContent = "Open: " + ag.SL_Open + " • Used: " + ag.SL_Used;
     document.getElementById("cardSL").classList.toggle("low-bal", bal.slRem <= 2);
 
     document.getElementById("balEL").textContent = bal.elRem.toFixed(1);
-    document.getElementById("subEL").textContent = "Open: " + ag.EL_Open + " | Used: " + ag.EL_Used;
+    document.getElementById("subEL").textContent = "Open: " + ag.EL_Open + " • Used: " + ag.EL_Used;
     document.getElementById("cardEL").classList.toggle("low-bal", bal.elRem <= 2);
 
     document.getElementById("balML").textContent = bal.mlRem.toFixed(1);
-    document.getElementById("subML").textContent = "Accrued: " + bal.mlTotal + " | Used: " + ag.ML_Used;
+    document.getElementById("subML").textContent = "Accrued: " + bal.mlTotal + " • Used: " + ag.ML_Used;
 
     document.getElementById("balCO").textContent = bal.coRem.toFixed(1);
-    document.getElementById("subCO").textContent = "Open: " + ag.CO_Open + " | Used: " + ag.CO_Used;
+    document.getElementById("subCO").textContent = "Open: " + ag.CO_Open + " • Used: " + ag.CO_Used;
 
     document.getElementById("balLOP").textContent = ag.LOP_Days || 0;
 
-    const myLeaves = state.leaves.filter(l => l.AgentName === ag.Name);
+    const fType = document.getElementById("agHistTypeFilter").value;
+    const fStat = document.getElementById("agHistStatusFilter").value;
+    const myLeaves = state.leaves.filter(l =>
+      l.AgentName === ag.Name &&
+      (fType === "All" || l.Type === fType) &&
+      (fStat === "All" || String(l.Status).startsWith(fStat))
+    );
+
     document.getElementById("agentLeaveHistory").innerHTML = myLeaves.slice().reverse().map(l => {
       const badgeClass = String(l.Status).startsWith("Approved") ? "Approved" : l.Status;
       return "<tr><td>" + l.AppliedDate + "</td><td><strong>" + l.Type + "</strong></td><td>" + l.FromDate + "</td><td>" + l.ToDate + "</td><td>" + l.Days + "</td><td>" + l.Reason + "</td><td><span class='badge badge-" + badgeClass + "'>" + l.Status + "</span></td><td>" + (l.ReviewedBy || "—") + "</td></tr>";
@@ -765,12 +1160,25 @@
   }
 
   function renderAdminDashboard() {
+    const scope = getActiveTeamScope();
+    document.getElementById("teamScopeBadge").textContent = scope === "All" ? "All Teams" : scope + " Team Only";
+
+    const scopedAgents = state.agents.filter(a => matchesTeamScope(a.Team, scope));
+    const scopedPunches = state.punches.filter(p => matchesTeamScope(p.Team, scope));
+    const scopedLeaves = state.leaves.filter(l => matchesTeamScope(l.Team, scope));
+    const scopedBlackouts = state.blackouts.filter(b =>
+      scope.toLowerCase() === "all" || String(b.AffectedTeam).toLowerCase() === "all" || matchesTeamScope(b.AffectedTeam, scope)
+    );
+    const scopedAdmins = state.admins.filter(adm =>
+      scope.toLowerCase() === "all" || String(adm.Team).toLowerCase() === "all" || matchesTeamScope(adm.Team, scope)
+    );
+
     const snapDate = document.getElementById("snapshotDate").value;
-    const activeAgents = state.agents.filter(a => String(a.Status).toLowerCase() === "active");
-    const presentToday = state.punches.filter(p => String(p.Date) === snapDate && ["Present", "WFH", "Half-Day"].includes(p.Mode));
-    const leavesToday = state.leaves.filter(l => String(l.Status).startsWith("Approved") && l.FromDate <= snapDate && l.ToDate >= snapDate && !["WFH", "Half-Day"].includes(l.Type));
-    const pendingAll = state.leaves.filter(l => l.Status === "Pending");
-    const flaggedAll = state.leaves.filter(l => l.ValidationFlag && l.ValidationFlag !== "Clear");
+    const activeAgents = scopedAgents.filter(a => String(a.Status).toLowerCase() === "active");
+    const presentToday = scopedPunches.filter(p => String(p.Date) === snapDate && ["Present", "WFH", "Half-Day"].includes(p.Mode));
+    const leavesToday = scopedLeaves.filter(l => String(l.Status).startsWith("Approved") && l.FromDate <= snapDate && l.ToDate >= snapDate && !["WFH", "Half-Day"].includes(l.Type));
+    const pendingAll = scopedLeaves.filter(l => l.Status === "Pending");
+    const flaggedAll = scopedLeaves.filter(l => l.ValidationFlag && l.ValidationFlag !== "Clear");
 
     const shrinkPct = activeAgents.length ? ((leavesToday.length / activeAgents.length) * 100).toFixed(1) : 0;
 
@@ -782,22 +1190,38 @@
     document.getElementById("kpiPending").textContent = pendingAll.length;
     document.getElementById("kpiFlagged").textContent = flaggedAll.length;
 
-    document.getElementById("adminLeaveTable").innerHTML = state.leaves.slice().reverse().map(l => {
+    const lSearch = document.getElementById("fltLeaveSearch").value.trim().toLowerCase();
+    const lType = document.getElementById("fltLeaveType").value;
+    const lStatus = document.getElementById("fltLeaveStatus").value;
+    const lFlag = document.getElementById("fltLeaveFlag").value;
+    const lDate = document.getElementById("fltLeaveDate").value;
+
+    const filteredLeaves = scopedLeaves.filter(l => {
+      if (lSearch && !String(l.AgentName).toLowerCase().includes(lSearch)) return false;
+      if (lType !== "All" && l.Type !== lType) return false;
+      if (lStatus !== "All" && !String(l.Status).startsWith(lStatus)) return false;
+      if (lFlag === "Flagged" && (!l.ValidationFlag || l.ValidationFlag === "Clear")) return false;
+      if (lFlag === "Clear" && l.ValidationFlag !== "Clear") return false;
+      if (lDate && !(l.FromDate <= lDate && l.ToDate >= lDate)) return false;
+      return true;
+    });
+
+    document.getElementById("adminLeaveTable").innerHTML = filteredLeaves.slice().reverse().map(l => {
       const badgeClass = String(l.Status).startsWith("Approved") ? "Approved" : l.Status;
       const flagBadge = l.ValidationFlag === "Clear"
         ? "<span class='badge badge-Approved'>Clear</span>"
         : "<span class='badge badge-Warn'>" + l.ValidationFlag + "</span>";
       const actions = l.Status === "Pending"
         ? "<button class='success sm' onclick=\"reviewLeave('" + l.LeaveID + "', 'Approved')\">Approve</button> " +
-          "<button class='danger sm' onclick=\"reviewLeave('" + l.LeaveID + "', 'Rejected')\">Reject</button>"
+          "<button class='ghost-danger sm' onclick=\"reviewLeave('" + l.LeaveID + "', 'Rejected')\">Reject</button>"
         : "—";
 
       return "<tr>" +
         "<td><strong>" + l.AgentName + "</strong></td>" +
         "<td>" + l.Team + "</td>" +
-        "<td><strong>" + l.Type + "</strong></td>" +
-        "<td>" + l.FromDate + " to " + l.ToDate + "</td>" +
-        "<td>" + l.Days + "</td>" +
+        "<td><span class='badge badge-Indigo'>" + l.Type + "</span></td>" +
+        "<td>" + l.FromDate + " → " + l.ToDate + "</td>" +
+        "<td><strong>" + l.Days + "</strong></td>" +
         "<td>" + flagBadge + "</td>" +
         "<td><span class='badge badge-" + badgeClass + "'>" + l.Status + "</span></td>" +
         "<td>" + (l.ReviewedBy || "—") + "</td>" +
@@ -805,46 +1229,80 @@
       "</tr>";
     }).join("");
 
-    document.getElementById("manPunchAgent").innerHTML = state.agents.map(a =>
+    document.getElementById("manPunchAgent").innerHTML = scopedAgents.map(a =>
       "<option value='" + a.Name + "'>" + a.Name + " (" + a.Team + ")</option>"
     ).join("");
 
-    document.getElementById("adminAgentTable").innerHTML = state.agents.map((ag, idx) => {
+    const rSearch = document.getElementById("fltRosterSearch").value.trim().toLowerCase();
+    const rShift = document.getElementById("fltRosterShift").value;
+    const rGender = document.getElementById("fltRosterGender").value;
+    const rLowBal = document.getElementById("fltRosterLowBal").value;
+
+    const filteredAgents = scopedAgents.filter(ag => {
+      const bal = getAgentBalances(ag);
+      if (rSearch && !String(ag.Name).toLowerCase().includes(rSearch) && !String(ag.ID).toLowerCase().includes(rSearch)) return false;
+      if (rShift !== "All" && ag.Shift !== rShift) return false;
+      if (rGender !== "All" && ag.Gender !== rGender) return false;
+      if (rLowBal === "Low" && !(bal.clRem <= 2 || bal.slRem <= 2 || bal.elRem <= 2)) return false;
+      if (rLowBal === "HasLOP" && Number(ag.LOP_Days || 0) <= 0) return false;
+      return true;
+    });
+
+    document.getElementById("adminAgentTable").innerHTML = filteredAgents.map(ag => {
+      const realIdx = state.agents.findIndex(item => item.ID === ag.ID);
       const bal = getAgentBalances(ag);
       const mlCell = bal.isFemale
-        ? "<strong>" + bal.mlRem.toFixed(1) + "</strong> <small>(U:<input type='number' step='0.5' id='agML_" + idx + "' value='" + ag.ML_Used + "' style='width:48px;'>)</small>"
-        : "N/A<input type='hidden' id='agML_" + idx + "' value='0'>";
+        ? "<strong>" + bal.mlRem.toFixed(1) + "</strong> <small style='color:var(--muted);'>(U:<input type='number' step='0.5' id='agML_" + realIdx + "' value='" + ag.ML_Used + "' style='width:50px; padding:0.3rem;'>)</small>"
+        : "<span style='color:var(--muted);'>N/A</span><input type='hidden' id='agML_" + realIdx + "' value='0'>";
 
       return "<tr>" +
-        "<td>" + ag.ID + "</td>" +
+        "<td><span style='font-family:monospace; font-size:0.82rem;'>" + ag.ID + "</span></td>" +
         "<td><strong>" + ag.Name + "</strong></td>" +
         "<td>" + ag.Team + "</td>" +
+        "<td>" + ag.Shift + "</td>" +
         "<td>" + ag.Gender + "</td>" +
-        "<td><input type='month' id='agJoin_" + idx + "' value='" + ag.JoinMonth + "' style='width:125px;'></td>" +
-        "<td><strong>" + bal.clRem + "</strong> <small>(U:<input type='number' step='0.5' id='agCL_" + idx + "' value='" + ag.CL_Used + "' style='width:48px;'>)</small></td>" +
-        "<td><strong>" + bal.slRem + "</strong> <small>(U:<input type='number' step='0.5' id='agSL_" + idx + "' value='" + ag.SL_Used + "' style='width:48px;'>)</small></td>" +
-        "<td><strong>" + bal.elRem + "</strong> <small>(U:<input type='number' step='0.5' id='agEL_" + idx + "' value='" + ag.EL_Used + "' style='width:48px;'>)</small></td>" +
+        "<td><input type='month' id='agJoin_" + realIdx + "' value='" + ag.JoinMonth + "' style='width:130px; padding:0.35rem;'></td>" +
+        "<td><strong>" + bal.clRem + "</strong> <small style='color:var(--muted);'>(U:<input type='number' step='0.5' id='agCL_" + realIdx + "' value='" + ag.CL_Used + "' style='width:50px; padding:0.3rem;'>)</small></td>" +
+        "<td><strong>" + bal.slRem + "</strong> <small style='color:var(--muted);'>(U:<input type='number' step='0.5' id='agSL_" + realIdx + "' value='" + ag.SL_Used + "' style='width:50px; padding:0.3rem;'>)</small></td>" +
+        "<td><strong>" + bal.elRem + "</strong> <small style='color:var(--muted);'>(U:<input type='number' step='0.5' id='agEL_" + realIdx + "' value='" + ag.EL_Used + "' style='width:50px; padding:0.3rem;'>)</small></td>" +
         "<td>" + mlCell + "</td>" +
-        "<td><strong>" + bal.coRem + "</strong> <small>(O:<input type='number' step='0.5' id='agCOOpen_" + idx + "' value='" + ag.CO_Open + "' style='width:48px;'>)</small></td>" +
-        "<td><input type='number' step='0.5' id='agLOP_" + idx + "' value='" + (ag.LOP_Days || 0) + "' style='width:50px;'></td>" +
+        "<td><strong>" + bal.coRem + "</strong> <small style='color:var(--muted);'>(O:<input type='number' step='0.5' id='agCOOpen_" + realIdx + "' value='" + ag.CO_Open + "' style='width:50px; padding:0.3rem;'>)</small></td>" +
+        "<td><input type='number' step='0.5' id='agLOP_" + realIdx + "' value='" + (ag.LOP_Days || 0) + "' style='width:52px; padding:0.3rem;'></td>" +
         "<td style='white-space:nowrap;'>" +
-          "<button class='sm' onclick='saveAgentRow(" + idx + ")'>Save</button> " +
+          "<button class='sm' onclick='saveAgentRow(" + realIdx + ")'>Save</button> " +
           "<button class='warning sm' onclick=\"resetUserPassword('agent', '" + ag.Name + "')\">Reset PW</button>" +
         "</td>" +
       "</tr>";
     }).join("");
 
-    document.getElementById("adminPunchTable").innerHTML = state.punches.slice().reverse().map(p =>
-      "<tr><td>" + p.Date + "</td><td><strong>" + p.AgentName + "</strong></td><td>" + p.Team + "</td><td>" + p.Mode + "</td><td>" + p.PunchIn + "</td><td>" + (p.PunchOut || "<em>Active</em>") + "</td><td>" + (p.DurationHours || "-") + "</td></tr>"
+    const pSearch = document.getElementById("fltPunchSearch").value.trim().toLowerCase();
+    const pDate = document.getElementById("fltPunchDate").value;
+    const pMode = document.getElementById("fltPunchMode").value;
+    const pStatus = document.getElementById("fltPunchStatus").value;
+
+    const filteredPunches = scopedPunches.filter(p => {
+      if (pSearch && !String(p.AgentName).toLowerCase().includes(pSearch)) return false;
+      if (pDate && String(p.Date) !== pDate) return false;
+      if (pMode !== "All" && p.Mode !== pMode) return false;
+      if (pStatus === "Active" && p.PunchOut) return false;
+      if (pStatus === "Completed" && !p.PunchOut) return false;
+      return true;
+    });
+
+    document.getElementById("adminPunchTable").innerHTML = filteredPunches.slice().reverse().map(p =>
+      "<tr><td>" + p.Date + "</td><td><strong>" + p.AgentName + "</strong></td><td>" + p.Team + "</td><td><span class='badge badge-Indigo'>" + p.Mode + "</span></td><td>" + p.PunchIn + "</td><td>" + (p.PunchOut || "<span class='badge badge-Approved'>Active</span>") + "</td><td><strong>" + (p.DurationHours || "—") + "</strong></td></tr>"
     ).join("");
 
-    document.getElementById("adminBlackoutTable").innerHTML = state.blackouts.map(b => {
+    const boLevel = document.getElementById("fltBoLevel").value;
+    const filteredBlackouts = scopedBlackouts.filter(b => boLevel === "All" || b.RestrictionLevel === boLevel);
+
+    document.getElementById("adminBlackoutTable").innerHTML = filteredBlackouts.map(b => {
       const badgeCls = b.RestrictionLevel === "Hard Block" ? "Rejected" : "Warn";
       return "<tr><td><strong>" + b.Date + "</strong></td><td>" + b.Reason + "</td><td>" + b.AffectedTeam + "</td><td>" + b.MaxAllowedOff + "</td><td><span class='badge badge-" + badgeCls + "'>" + b.RestrictionLevel + "</span></td></tr>";
     }).join("");
 
-    document.getElementById("adminLeadsTable").innerHTML = state.admins.map(adm =>
-      "<tr><td>" + adm.ID + "</td><td><strong>" + adm.Name + "</strong></td><td>" + adm.Designation + "</td><td>" + adm.Team + "</td><td><button class='warning sm' onclick=\"resetUserPassword('admin', '" + adm.Name + "')\">Reset PW</button></td></tr>"
+    document.getElementById("adminLeadsTable").innerHTML = scopedAdmins.map(adm =>
+      "<tr><td><span style='font-family:monospace; font-size:0.82rem;'>" + adm.ID + "</span></td><td><strong>" + adm.Name + "</strong></td><td>" + adm.Designation + "</td><td>" + adm.Team + "</td><td><button class='warning sm' onclick=\"resetUserPassword('admin', '" + adm.Name + "')\">Reset PW</button></td></tr>"
     ).join("");
   }
 
@@ -918,17 +1376,20 @@
   }
 
   function downloadFullReport() {
+    const scope = getActiveTeamScope();
+    const scopedAgents = state.agents.filter(a => matchesTeamScope(a.Team, scope));
     let csv = "Agent ID,Name,Team,Shift,Manager,CL Avail,SL Avail,EL Avail,ML Avail,CO Avail,LOP Days\n";
-    state.agents.forEach(a => {
+    scopedAgents.forEach(a => {
       const b = getAgentBalances(a);
       csv += a.ID + ",\"" + a.Name + "\"," + a.Team + "," + a.Shift + ",\"" + a.Manager + "\"," + b.clRem + "," + b.slRem + "," + b.elRem + "," + (b.isFemale ? b.mlRem.toFixed(1) : "N/A") + "," + b.coRem + "," + a.LOP_Days + "\n";
     });
     const blob = new Blob([csv], { type: "text/csv" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "Team_Attendance_Leave_Report_" + new Date().toISOString().split("T")[0] + ".csv";
+    link.download = scope + "_Attendance_Leave_Report_" + new Date().toISOString().split("T")[0] + ".csv";
     link.click();
   }
 </script>
 </body>
 </html>
+
