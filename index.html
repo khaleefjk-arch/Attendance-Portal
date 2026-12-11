@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agent Attendance & Leave Portal</title>
+  <title>Team Attendance & Leave Portal</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -22,16 +22,16 @@
       padding: 0;
     }
     .hidden { display: none !important; }
-    .container { max-width: 1180px; margin: 2rem auto; padding: 0 1rem; }
-    
-    /* Login & Modal Boxes */
+    .container { max-width: 1240px; margin: 1.75rem auto; padding: 0 1rem; }
+
+    /* Login & Modal */
     .login-box {
-      max-width: 400px;
-      margin: 6rem auto;
+      max-width: 410px;
+      margin: 5rem auto;
       background: var(--card);
       padding: 2rem;
       border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
     }
     .login-box h2 { margin-top: 0; text-align: center; }
     .form-group { margin-bottom: 1rem; }
@@ -41,31 +41,31 @@
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     button {
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 0.65rem 1.1rem;
+      padding: 0.62rem 1.05rem;
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     button:hover { opacity: 0.92; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: #475569; }
     button.warning { background: #d97706; }
     button.success { background: #16a34a; }
     button.danger { background: #dc2626; }
-    button.sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+    button.sm { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
 
     /* Top Nav */
     .topbar {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 1rem 2rem;
+      padding: 0.9rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -76,42 +76,58 @@
     .tab-btn { background: #e2e8f0; color: var(--text); }
     .tab-btn.active { background: var(--primary); color: #fff; }
 
-    /* Cards & Tables */
+    /* Cards & Grids */
     .card {
       background: var(--card);
       border-radius: 10px;
-      padding: 1.5rem;
+      padding: 1.4rem;
       border: 1px solid var(--border);
       margin-bottom: 1.5rem;
+      overflow-x: auto;
     }
-    .grid-4 {
+    .grid-kpi {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 1rem;
       margin-bottom: 1.5rem;
     }
     .stat-card {
       background: var(--card);
-      padding: 1.25rem;
+      padding: 1.15rem;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .stat-card h4 { margin: 0 0 0.5rem; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
-    .stat-card .val { font-size: 1.6rem; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; font-size: 0.8rem; text-transform: uppercase; color: var(--muted); }
+    .stat-card h4 { margin: 0 0 0.4rem; font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .stat-card .val { font-size: 1.55rem; font-weight: 700; }
+    .low-bal { border-left: 4px solid #dc2626; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.7rem 0.65rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); }
+
     .badge {
-      padding: 0.25rem 0.6rem;
+      padding: 0.22rem 0.55rem;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
+      display: inline-block;
     }
     .badge-Pending { background: #fef9c3; color: #854d0e; }
     .badge-Approved { background: #dcfce7; color: #166534; }
     .badge-Rejected { background: #fee2e2; color: #991b1b; }
+    .badge-Warn { background: #ffedd5; color: #9a3412; }
 
-    .alert-note {
+    .banner-block {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .banner-warn {
       background: #fffbeb;
       border: 1px solid #fde68a;
       color: #92400e;
@@ -121,7 +137,6 @@
       margin-bottom: 1rem;
     }
 
-    /* Password Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
       display: flex; align-items: center; justify-content: center; z-index: 900;
@@ -129,7 +144,6 @@
     .modal-card {
       background: #fff; padding: 1.75rem; border-radius: 10px; width: 90%; max-width: 380px;
     }
-
     #loader {
       position: fixed; inset: 0; background: rgba(255,255,255,0.75);
       display: flex; align-items: center; justify-content: center;
@@ -145,18 +159,9 @@
 <div id="passModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <h3 style="margin-top:0;">Change Password</h3>
-    <div class="form-group">
-      <label>Current Password</label>
-      <input type="password" id="oldPassInput">
-    </div>
-    <div class="form-group">
-      <label>New Password (min 6 chars)</label>
-      <input type="password" id="newPassInput">
-    </div>
-    <div class="form-group">
-      <label>Confirm New Password</label>
-      <input type="password" id="confirmPassInput">
-    </div>
+    <div class="form-group"><label>Current Password</label><input type="password" id="oldPassInput"></div>
+    <div class="form-group"><label>New Password (min 6 chars)</label><input type="password" id="newPassInput"></div>
+    <div class="form-group"><label>Confirm New Password</label><input type="password" id="confirmPassInput"></div>
     <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
       <button class="secondary sm" onclick="closePassModal()">Cancel</button>
       <button class="success sm" onclick="submitPasswordChange()">Update Password</button>
@@ -166,17 +171,17 @@
 
 <!-- LOGIN VIEW -->
 <div id="loginView" class="login-box">
-  <h2>Attendance Portal Login</h2>
+  <h2>Attendance & Leave Portal</h2>
   <div class="form-group">
     <label>Role</label>
     <select id="loginRole">
       <option value="agent">Agent</option>
-      <option value="admin">Team Lead / Manager (Admin)</option>
+      <option value="admin">Manager / Team Lead (Admin)</option>
     </select>
   </div>
   <div class="form-group">
     <label>Full Name (Username)</label>
-    <input type="text" id="loginUser" placeholder="e.g., Priya Sharma or Suresh Kumar">
+    <input type="text" id="loginUser" placeholder="e.g., Priya Nair or Ritu Kapoor">
   </div>
   <div class="form-group">
     <label>Password</label>
@@ -184,7 +189,7 @@
   </div>
   <button style="width:100%;" onclick="handleLogin()">Login</button>
   <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:1rem;">
-    Forgot password? Ask your Team Lead or Manager to reset it to <code>Password@123</code>.
+    Forgot password? Contact your supervisor to reset it to <code>Password@123</code>.
   </p>
 </div>
 
@@ -203,145 +208,164 @@
   </div>
 
   <div class="container">
-    <!-- AGENT VIEW -->
+    <!-- ==================== AGENT VIEW ==================== -->
     <div id="agentView" class="hidden">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchAgentTab('punchTab', this)">1. Punch In / Punch Out</button>
-        <button class="tab-btn" onclick="switchAgentTab('requestTab', this)">2. Request for Leave</button>
-        <button class="tab-btn" onclick="switchAgentTab('trackerTab', this)">3. Leave Tracker</button>
+        <button class="tab-btn" onclick="switchAgentTab('requestTab', this)">2. Request Leave / WFH</button>
+        <button class="tab-btn" onclick="switchAgentTab('trackerTab', this)">3. Leave Tracker & Balances</button>
       </div>
 
       <!-- TAB 1: PUNCH IN / OUT -->
       <div id="punchTab" class="card">
         <h3>Shift Time Tracker</h3>
-        <p id="activeShiftStatus" style="color: var(--muted);">Checking current shift status...</p>
-        <div style="display:flex; gap:1rem; margin-bottom:1.5rem;">
+        <p id="activeShiftStatus" style="color: var(--muted);"></p>
+        <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin-bottom:1.5rem;">
+          <select id="punchModeSelect" style="width:180px;">
+            <option value="Present">Present (In-Office)</option>
+            <option value="WFH">WFH (Work From Home)</option>
+            <option value="Half-Day">Half-Day Present</option>
+          </select>
           <button id="btnPunchIn" class="success" onclick="punchIn()">Punch In</button>
           <button id="btnPunchOut" class="danger" onclick="punchOut()" disabled>Punch Out</button>
         </div>
-        <h4>Your Recent Shift Logs</h4>
+        <h4>Your Shift Logs</h4>
         <table>
-          <thead>
-            <tr><th>Date</th><th>Punch In</th><th>Punch Out</th><th>Total Hours</th></tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Mode</th><th>Punch In</th><th>Punch Out</th><th>Total Hours</th></tr></thead>
           <tbody id="agentPunchTable"></tbody>
         </table>
       </div>
 
-      <!-- TAB 2: REQUEST FOR LEAVES -->
+      <!-- TAB 2: REQUEST FOR LEAVE -->
       <div id="requestTab" class="card hidden">
-        <h3>Apply for Leave</h3>
-        <div id="lopWarningBanner" class="alert-note hidden"></div>
-        <div class="grid-4">
+        <h3>Submit Leave / Attendance Request</h3>
+        <div id="blackoutBlockBanner" class="banner-block hidden">
+          This date is restricted due to a blackout event. Contact your supervisor for further issues.
+        </div>
+        <div id="requestWarnBanner" class="banner-warn hidden"></div>
+
+        <div class="grid-kpi">
           <div class="form-group">
-            <label>Leave Type</label>
-            <select id="leaveTypeSelect" onchange="checkLopWarning()">
+            <label>Request Type</label>
+            <select id="leaveTypeSelect" onchange="validateAgentRequest()">
               <option value="CL">CL (Casual Leave)</option>
               <option value="SL">SL (Sick Leave)</option>
-              <option value="ML" id="mlOption">ML (Menstrual Leave - Women Only)</option>
+              <option value="EL">EL (Earned / Privilege Leave)</option>
+              <option value="ML" id="mlOption">ML (Menstrual Leave - 1.5/mo)</option>
+              <option value="CO">CO (Comp-Off)</option>
+              <option value="WFH">WFH (Work From Home)</option>
+              <option value="Half-Day">Half-Day</option>
+              <option value="LOP">LOP (Loss of Pay)</option>
             </select>
           </div>
           <div class="form-group">
             <label>From Date</label>
-            <input type="date" id="leaveFrom">
+            <input type="date" id="leaveFrom" onchange="validateAgentRequest()">
           </div>
           <div class="form-group">
             <label>To Date</label>
-            <input type="date" id="leaveTo">
+            <input type="date" id="leaveTo" onchange="validateAgentRequest()">
           </div>
           <div class="form-group">
             <label>Number of Days</label>
-            <input type="number" step="0.5" min="0.5" id="leaveDays" value="1" oninput="checkLopWarning()">
+            <input type="number" step="0.5" min="0.5" id="leaveDays" value="1" oninput="validateAgentRequest()">
           </div>
         </div>
         <div class="form-group">
           <label>Reason</label>
-          <input type="text" id="leaveReason" placeholder="Brief reason for leave">
+          <input type="text" id="leaveReason" placeholder="Enter reason">
         </div>
-        <button onclick="submitLeave()">Submit Leave Request</button>
+        <button id="btnSubmitLeave" onclick="submitLeave()">Submit Request</button>
       </div>
 
       <!-- TAB 3: LEAVE TRACKER -->
       <div id="trackerTab" class="hidden">
-        <div class="grid-4">
-          <div class="stat-card">
-            <h4>CL Balance (1 / mo)</h4>
-            <div class="val" id="balCL">0</div>
-            <small id="subCL" style="color:var(--muted);"></small>
-          </div>
-          <div class="stat-card" id="mlCard">
-            <h4>ML Balance (1.5 / mo)</h4>
-            <div class="val" id="balML">0</div>
-            <small id="subML" style="color:var(--muted);"></small>
-          </div>
-          <div class="stat-card">
-            <h4>SL Balance (1 / mo)</h4>
-            <div class="val" id="balSL">0</div>
-            <small id="subSL" style="color:var(--muted);"></small>
-          </div>
-          <div class="stat-card">
-            <h4>LOP Days (Loss of Pay)</h4>
-            <div class="val" style="color:#dc2626;" id="balLOP">0</div>
-            <small style="color:var(--muted);">Auto-deducted & Admin marked</small>
-          </div>
+        <div class="grid-kpi">
+          <div class="stat-card" id="cardCL"><h4>CL Available</h4><div class="val" id="balCL">0</div><small id="subCL"></small></div>
+          <div class="stat-card" id="cardSL"><h4>SL Available</h4><div class="val" id="balSL">0</div><small id="subSL"></small></div>
+          <div class="stat-card" id="cardEL"><h4>EL Available</h4><div class="val" id="balEL">0</div><small id="subEL"></small></div>
+          <div class="stat-card" id="cardML"><h4>ML (1.5 / mo)</h4><div class="val" id="balML">0</div><small id="subML"></small></div>
+          <div class="stat-card" id="cardCO"><h4>Comp-Off (CO)</h4><div class="val" id="balCO">0</div><small id="subCO"></small></div>
+          <div class="stat-card"><h4>LOP / Unplanned</h4><div class="val" style="color:#dc2626;" id="balLOP">0</div><small>Unpaid days</small></div>
         </div>
 
         <div class="card">
-          <h3>Leave Request History</h3>
+          <h3>Leave & Request History</h3>
           <table>
-            <thead>
-              <tr><th>Applied</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Reviewed By</th></tr>
-            </thead>
+            <thead><tr><th>Applied</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Reviewed By</th></tr></thead>
             <tbody id="agentLeaveHistory"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- ADMIN VIEW (TEAM LEADS & MANAGERS) -->
+    <!-- ==================== ADMIN VIEW ==================== -->
     <div id="adminView" class="hidden">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('adminLeavesTab', this)">Leave Approvals & Auto-LOP</button>
-        <button class="tab-btn" onclick="switchAdminTab('adminAgentsTab', this)">Agents & Balances</button>
+        <button class="tab-btn active" onclick="switchAdminTab('adminDashTab', this)">Executive Overview & Approvals</button>
+        <button class="tab-btn" onclick="switchAdminTab('adminAgentsTab', this)">Agent Roster & Quotas</button>
         <button class="tab-btn" onclick="switchAdminTab('adminPunchesTab', this)">Shift Punches & Backdate</button>
-        <button class="tab-btn" onclick="switchAdminTab('adminLeadsTab', this)">Team Leads & Managers</button>
-        <button class="secondary" style="margin-left:auto;" onclick="downloadFullReport()">Download CSV</button>
+        <button class="tab-btn" onclick="switchAdminTab('adminBlackoutTab', this)">Blackout Dates</button>
+        <button class="tab-btn" onclick="switchAdminTab('adminLeadsTab', this)">Managers & Team Leads</button>
+        <button class="secondary" style="margin-left:auto;" onclick="downloadFullReport()">Export CSV</button>
       </div>
 
-      <!-- ADMIN TAB 1: LEAVE APPROVALS -->
-      <div id="adminLeavesTab" class="card">
-        <h3>Pending & Past Leave Requests</h3>
-        <p style="font-size:0.85rem; color:var(--muted);">Approving a leave when an agent has insufficient balance automatically converts the excess days into <strong>LOP</strong>.</p>
-        <table>
-          <thead>
-            <tr><th>Agent</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Reviewed By</th><th>Action</th></tr>
-          </thead>
-          <tbody id="adminLeaveTable"></tbody>
-        </table>
+      <!-- ADMIN TAB 1: EXECUTIVE OVERVIEW & APPROVALS -->
+      <div id="adminDashTab">
+        <div class="card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h3 style="margin:0;">Executive Snapshot</h3>
+            <small style="color:var(--muted);">15% Max Daily Shift Shrinkage Guardrail Active</small>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label style="margin:0;">Snapshot Date:</label>
+            <input type="date" id="snapshotDate" style="width:170px;" onchange="renderAdminDashboard()">
+          </div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="stat-card"><h4>Active Agents</h4><div class="val" id="kpiActive">0</div></div>
+          <div class="stat-card"><h4>Present / WFH</h4><div class="val" style="color:#16a34a;" id="kpiPresent">0</div></div>
+          <div class="stat-card"><h4>Approved Leaves</h4><div class="val" id="kpiLeaves">0</div></div>
+          <div class="stat-card" id="kpiShrinkCard"><h4>Daily Shrinkage %</h4><div class="val" id="kpiShrinkage">0%</div><small>Cap: 15.0%</small></div>
+          <div class="stat-card"><h4>Pending Approvals</h4><div class="val" style="color:#d97706;" id="kpiPending">0</div></div>
+          <div class="stat-card"><h4>Flagged Requests</h4><div class="val" style="color:#dc2626;" id="kpiFlagged">0</div></div>
+        </div>
+
+        <div class="card">
+          <h3>Leave & Attendance Approval Queue</h3>
+          <table>
+            <thead>
+              <tr><th>Agent</th><th>Team</th><th>Type</th><th>Dates</th><th>Days</th><th>Validation Check</th><th>Status</th><th>Reviewed By</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adminLeaveTable"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- ADMIN TAB 2: MANAGE AGENTS -->
+      <!-- ADMIN TAB 2: AGENT ROSTER & QUOTAS -->
       <div id="adminAgentsTab" class="card hidden">
         <h3>Add New Agent (Default Password: <code>Password@123</code>)</h3>
-        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
-          <input type="text" id="newAgId" placeholder="ID (e.g., AG-104)">
+        <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
+          <input type="text" id="newAgId" placeholder="ID (AGT-012)">
           <input type="text" id="newAgName" placeholder="Full Name">
-          <select id="newAgGender">
-            <option value="Female">Female</option>
-            <option value="Male">Male</option>
-          </select>
-          <input type="text" id="newAgShift" placeholder="Shift (09:00 - 18:00)">
+          <select id="newAgGender"><option value="Female">Female</option><option value="Male">Male</option></select>
+          <select id="newAgTeam"><option value="Support">Support</option><option value="Sales">Sales</option><option value="Operations">Operations</option></select>
+          <select id="newAgShift"><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Night">Night</option></select>
+          <input type="text" id="newAgMgr" placeholder="Manager Name">
           <input type="month" id="newAgJoin" title="Join Month">
           <button onclick="adminAddAgent()">+ Add Agent</button>
         </div>
 
-        <h3 style="margin-top:2rem;">Agent Roster, Balances & Password Reset</h3>
+        <h3 style="margin-top:1.5rem;">Agent Roster & Hybrid Leave Balances</h3>
+        <p style="font-size:0.82rem; color:var(--muted);">CL/SL/EL/CO use Opening Quotas; ML accrues at 1.5/month from Join Month (Female). Excess approved days auto-convert to LOP.</p>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>ID</th><th>Name</th><th>Gender</th><th>Join Month</th>
-                <th>CL Bal</th><th>ML Bal</th><th>SL Bal</th><th>LOP Days</th><th>Actions</th>
+                <th>ID</th><th>Name</th><th>Team</th><th>Gender</th><th>Join</th>
+                <th>CL Avail (Used)</th><th>SL Avail (Used)</th><th>EL Avail (Used)</th>
+                <th>ML Avail (Used)</th><th>CO Avail (Used)</th><th>LOP</th><th>Actions</th>
               </tr>
             </thead>
             <tbody id="adminAgentTable"></tbody>
@@ -349,44 +373,58 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 3: PUNCH LOGS & BACKDATE -->
+      <!-- ADMIN TAB 3: SHIFT PUNCHES & BACKDATE -->
       <div id="adminPunchesTab" class="card hidden">
-        <h3>Mark Previous Day / Manual Attendance</h3>
-        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+        <h3>Log Manual / Previous Day Attendance</h3>
+        <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
           <select id="manPunchAgent"></select>
           <input type="date" id="manPunchDate">
+          <select id="manPunchMode"><option value="Present">Present</option><option value="WFH">WFH</option><option value="Half-Day">Half-Day</option></select>
           <input type="time" id="manPunchIn" value="09:00">
           <input type="time" id="manPunchOut" value="18:00">
-          <button onclick="adminAddManualPunch()">+ Add Attendance</button>
+          <button onclick="adminAddManualPunch()">+ Save Log</button>
         </div>
 
-        <h3 style="margin-top:2rem;">All Agent Punch Records</h3>
+        <h3 style="margin-top:1.5rem;">All Attendance Punch Logs</h3>
         <table>
-          <thead>
-            <tr><th>Date</th><th>Agent</th><th>Punch In</th><th>Punch Out</th><th>Hours Worked</th></tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Agent</th><th>Team</th><th>Mode</th><th>Punch In</th><th>Punch Out</th><th>Hours</th></tr></thead>
           <tbody id="adminPunchTable"></tbody>
         </table>
       </div>
 
-      <!-- ADMIN TAB 4: TEAM LEADS & MANAGERS -->
-      <div id="adminLeadsTab" class="card hidden">
-        <h3>Add Team Lead or Manager (Default Password: <code>Password@123</code>)</h3>
-        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
-          <input type="text" id="newAdmId" placeholder="ID (e.g., TL-02)">
-          <input type="text" id="newAdmName" placeholder="Full Name (e.g., Suresh Kumar)">
-          <select id="newAdmRole">
-            <option value="Team Lead">Team Lead</option>
-            <option value="Manager">Manager</option>
-          </select>
-          <button onclick="adminAddLead()">+ Add Lead / Manager</button>
+      <!-- ADMIN TAB 4: BLACKOUT DATES -->
+      <div id="adminBlackoutTab" class="card hidden">
+        <h3>Add Restricted / Blackout Date</h3>
+        <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+          <input type="date" id="boDate">
+          <input type="text" id="boReason" placeholder="Event / Reason">
+          <select id="boTeam"><option value="All">All Teams</option><option value="Support">Support</option><option value="Sales">Sales</option><option value="Operations">Operations</option></select>
+          <input type="number" min="0" id="boMax" value="0" placeholder="Max Allowed Off">
+          <select id="boLevel"><option value="Hard Block">Hard Block (Prevent Submit)</option><option value="Capped">Capped (Flag for Review)</option></select>
+          <button onclick="adminAddBlackout()">+ Add Blackout</button>
         </div>
 
-        <h3 style="margin-top:2rem;">Active Team Leads & Managers</h3>
+        <h3 style="margin-top:1.5rem;">Configured Blackout Dates</h3>
         <table>
-          <thead>
-            <tr><th>ID</th><th>Name</th><th>Designation</th><th>Password Action</th></tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Reason</th><th>Affected Team</th><th>Max Allowed Off</th><th>Restriction Level</th></tr></thead>
+          <tbody id="adminBlackoutTable"></tbody>
+        </table>
+      </div>
+
+      <!-- ADMIN TAB 5: MANAGERS & TEAM LEADS -->
+      <div id="adminLeadsTab" class="card hidden">
+        <h3>Add Manager or Team Lead (Default Password: <code>Password@123</code>)</h3>
+        <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+          <input type="text" id="newAdmId" placeholder="ID (ADM-06)">
+          <input type="text" id="newAdmName" placeholder="Full Name">
+          <select id="newAdmRole"><option value="Team Lead">Team Lead</option><option value="Manager">Manager</option></select>
+          <select id="newAdmTeam"><option value="All">All Teams</option><option value="Support">Support</option><option value="Sales">Sales</option><option value="Operations">Operations</option></select>
+          <button onclick="adminAddLead()">+ Add Admin</button>
+        </div>
+
+        <h3 style="margin-top:1.5rem;">Active Managers & Team Leads</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Team</th><th>Reset Password</th></tr></thead>
           <tbody id="adminLeadsTable"></tbody>
         </table>
       </div>
@@ -398,10 +436,13 @@
   // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNXdjeOPwe23eAIWTry4fBLSKJ54Xk5VY6FEX9HO0l03CXpN-ltKegbvM_6JTl50eE/exec";
   const DEFAULT_PASS = "Password@123";
+  const SHRINKAGE_CAP = 0.15; // 15%
 
-  let state = { admins: [], agents: [], punches: [], leaves: [] };
+  let state = { admins: [], agents: [], punches: [], leaves: [], blackouts: [] };
   let currentUser = null;
   let activePunchId = null;
+
+  document.getElementById("snapshotDate").value = new Date().toISOString().split("T")[0];
 
   function showLoader(show) {
     document.getElementById("loader").classList.toggle("hidden", !show);
@@ -417,7 +458,7 @@
 
   async function loadData() {
     if (SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") {
-      alert("Please paste your Google Apps Script Web App URL into SCRIPT_URL inside the HTML file.");
+      alert("Please paste your Google Apps Script Web App URL into SCRIPT_URL inside index.html.");
       return;
     }
     showLoader(true);
@@ -428,13 +469,14 @@
       state.agents = data.agents || [];
       state.punches = data.punches || [];
       state.leaves = data.leaves || [];
+      state.blackouts = data.blackouts || [];
 
       if (currentUser) {
         if (currentUser.role === "agent") {
-          currentUser.userObj = state.agents.find(a => a.Name.toLowerCase() === currentUser.name.toLowerCase());
+          currentUser.userObj = state.agents.find(a => String(a.Name).toLowerCase() === currentUser.name.toLowerCase());
           renderAgentDashboard();
         } else {
-          currentUser.userObj = state.admins.find(a => a.Name.toLowerCase() === currentUser.name.toLowerCase());
+          currentUser.userObj = state.admins.find(a => String(a.Name).toLowerCase() === currentUser.name.toLowerCase());
           renderAdminDashboard();
         }
       }
@@ -447,10 +489,7 @@
   async function postAction(payload) {
     showLoader(true);
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
       await loadData();
     } catch (err) {
       alert("Action failed: " + err.message);
@@ -469,15 +508,15 @@
       const found = state.admins.find(a => String(a.Name).toLowerCase() === user.toLowerCase());
       const storedPass = found ? (found.Password || DEFAULT_PASS) : null;
       if (!found || pass !== storedPass) {
-        alert("Invalid Team Lead / Manager Name or Password!");
+        alert("Invalid Manager / Team Lead Name or Password!");
         return;
       }
       currentUser = { role: "admin", name: found.Name, userObj: found };
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("adminView").classList.remove("hidden");
-      document.getElementById("welcomeUser").textContent = `Welcome, ${found.Name}`;
-      document.getElementById("roleTag").textContent = found.Designation || "ADMIN";
+      document.getElementById("welcomeUser").textContent = `Welcome, \${found.Name}`;
+      document.getElementById("roleTag").textContent = `found.Designation ({found.Team})`;
       renderAdminDashboard();
     } else {
       const found = state.agents.find(a => String(a.Name).toLowerCase() === user.toLowerCase());
@@ -490,118 +529,112 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("agentView").classList.remove("hidden");
-      document.getElementById("welcomeUser").textContent = `Welcome, ${found.Name}`;
-      document.getElementById("roleTag").textContent = `ID: ${found.ID}`;
-      renderAgentDashboard();
-    }
+      document.getElementById("welcomeUser").textContent = `Welcome, \({found.Name}`; document.getElementById("roleTag").textContent = `\){found.ID} • \({found.Team}`; renderAgentDashboard(); } }  function logout() { currentUser = null; document.getElementById("loginPass").value = ""; document.getElementById("appShell").classList.add("hidden"); document.getElementById("agentView").classList.add("hidden"); document.getElementById("adminView").classList.add("hidden"); document.getElementById("loginView").classList.remove("hidden"); }  /* ---------------- PASSWORD MODAL ---------------- */ function openPassModal() { document.getElementById("oldPassInput").value = ""; document.getElementById("newPassInput").value = ""; document.getElementById("confirmPassInput").value = ""; document.getElementById("passModal").classList.remove("hidden"); } function closePassModal() { document.getElementById("passModal").classList.add("hidden"); }  async function submitPasswordChange() { const oldP = document.getElementById("oldPassInput").value; const newP = document.getElementById("newPassInput").value.trim(); const confP = document.getElementById("confirmPassInput").value.trim(); const actual = currentUser.userObj.Password \vert{}\vert{} DEFAULT_PASS;  if (oldP !== actual) { alert("Current password is incorrect."); return; } if (newP.length < 6) { alert("New password must be at least 6 characters."); return; } if (newP !== confP) { alert("Passwords do not match."); return; }  closePassModal(); await postAction({ action: "changePassword", role: currentUser.role, userName: currentUser.name, newPassword: newP }); alert("Password updated successfully!"); }  async function resetUserPassword(role, userName) { if (!confirm(`Reset \){userName}'s password back to "\${DEFAULT_PASS}"?`)) return;
+    await postAction({ action: "changePassword", role, userName, newPassword: DEFAULT_PASS });
+    alert(`userName's password reset to {DEFAULT_PASS}.`);
   }
 
-  function logout() {
-    currentUser = null;
-    document.getElementById("loginPass").value = "";
-    document.getElementById("appShell").classList.add("hidden");
-    document.getElementById("agentView").classList.add("hidden");
-    document.getElementById("adminView").classList.add("hidden");
-    document.getElementById("loginView").classList.remove("hidden");
-  }
-
-  /* ---------------- PASSWORD CHANGE / RESET ---------------- */
-  function openPassModal() {
-    document.getElementById("oldPassInput").value = "";
-    document.getElementById("newPassInput").value = "";
-    document.getElementById("confirmPassInput").value = "";
-    document.getElementById("passModal").classList.remove("hidden");
-  }
-
-  function closePassModal() {
-    document.getElementById("passModal").classList.add("hidden");
-  }
-
-  async function submitPasswordChange() {
-    const oldP = document.getElementById("oldPassInput").value;
-    const newP = document.getElementById("newPassInput").value.trim();
-    const confP = document.getElementById("confirmPassInput").value.trim();
-
-    const actualCurrentPass = currentUser.userObj.Password || DEFAULT_PASS;
-
-    if (oldP !== actualCurrentPass) {
-      alert("Current password is incorrect.");
-      return;
-    }
-    if (newP.length < 6) {
-      alert("New password must be at least 6 characters.");
-      return;
-    }
-    if (newP !== confP) {
-      alert("New password and confirmation do not match.");
-      return;
-    }
-
-    closePassModal();
-    await postAction({
-      action: "changePassword",
-      role: currentUser.role,
-      userName: currentUser.name,
-      newPassword: newP
-    });
-    alert("Password updated successfully!");
-  }
-
-  async function resetUserPassword(role, userName) {
-    if (!confirm(`Reset ${userName}'s password back to "${DEFAULT_PASS}"?`)) return;
-    await postAction({
-      action: "changePassword",
-      role: role,
-      userName: userName,
-      newPassword: DEFAULT_PASS
-    });
-    alert(`${userName}'s password has been reset to ${DEFAULT_PASS}.`);
-  }
-
-  /* ---------------- AGENT FUNCTIONS ---------------- */
+  /* ---------------- AGENT LOGIC ---------------- */
   function switchAgentTab(tabId, btn) {
     ["punchTab", "requestTab", "trackerTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
     document.getElementById(tabId).classList.remove("hidden");
     document.querySelectorAll("#agentView .tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    if (tabId === "requestTab") checkLopWarning();
+    if (tabId === "requestTab") validateAgentRequest();
   }
 
   function getAgentBalances(ag) {
     const isFemale = String(ag.Gender).toLowerCase() === "female";
     const months = getMonthsAccrued(ag.JoinMonth);
-    const clTotal = months * 1;
     const mlTotal = isFemale ? months * 1.5 : 0;
-    const slTotal = months * 1;
 
     return {
       isFemale,
-      clTotal, mlTotal, slTotal,
-      clRem: Math.max(0, clTotal - Number(ag.CL_Used || 0)),
-      mlRem: Math.max(0, mlTotal - Number(ag.ML_Used || 0)),
-      slRem: Math.max(0, slTotal - Number(ag.SL_Used || 0))
+      clRem: Math.max(0, Number(ag.CL_Open || 0) - Number(ag.CL_Used || 0)),
+      slRem: Math.max(0, Number(ag.SL_Open || 0) - Number(ag.SL_Used || 0)),
+      elRem: Math.max(0, Number(ag.EL_Open || 0) - Number(ag.EL_Used || 0)),
+      coRem: Math.max(0, Number(ag.CO_Open || 0) - Number(ag.CO_Used || 0)),
+      mlTotal,
+      mlRem: Math.max(0, mlTotal - Number(ag.ML_Used || 0))
     };
   }
 
-  function checkLopWarning() {
+  function getDatesInRange(startStr, endStr) {
+    const dates = [];
+    if (!startStr) return dates;
+    const end = endStr || startStr;
+    let curr = new Date(startStr + "T00:00:00");
+    const last = new Date(end + "T00:00:00");
+    while (curr <= last) {
+      dates.push(curr.toISOString().split("T")[0]);
+      curr.setDate(curr.getDate() + 1);
+    }
+    return dates;
+  }
+
+  function validateAgentRequest() {
     const ag = currentUser.userObj;
     const bal = getAgentBalances(ag);
     const type = document.getElementById("leaveTypeSelect").value;
+    const fromDate = document.getElementById("leaveFrom").value;
+    const toDate = document.getElementById("leaveTo").value || fromDate;
     const days = Number(document.getElementById("leaveDays").value || 0);
-    const banner = document.getElementById("lopWarningBanner");
 
-    let avail = 0;
-    if (type === "CL") avail = bal.clRem;
-    if (type === "ML") avail = bal.mlRem;
-    if (type === "SL") avail = bal.slRem;
+    const blockBanner = document.getElementById("blackoutBlockBanner");
+    const warnBanner = document.getElementById("requestWarnBanner");
+    const submitBtn = document.getElementById("btnSubmitLeave");
 
-    if (days > avail) {
-      const lopEst = (days - avail).toFixed(1);
-      banner.textContent = `Heads up: You only have ${avail.toFixed(1)} ${type} day(s) available. If approved, ${lopEst} day(s) will automatically be deducted as LOP (Loss of Pay).`;
-      banner.classList.remove("hidden");
-    } else {
-      banner.classList.add("hidden");
+    blockBanner.classList.add("hidden");
+    warnBanner.classList.add("hidden");
+    submitBtn.disabled = false;
+
+    const selectedDates = getDatesInRange(fromDate, toDate);
+    let warnings = [];
+    let validationFlag = "Clear";
+
+    // 1. Check Blackout Dates
+    for (const d of selectedDates) {
+      const match = state.blackouts.find(b =>
+        String(b.Date) === d && (String(b.AffectedTeam).toLowerCase() === "all" || String(b.AffectedTeam).toLowerCase() === String(ag.Team).toLowerCase())
+      );
+      if (match) {
+        if (String(match.RestrictionLevel).toLowerCase() === "hard block" || Number(match.MaxAllowedOff) === 0) {
+          blockBanner.textContent = `This date (d - {match.Reason}) is restricted due to a blackout event. Contact your supervisor for further issues.`;
+          blockBanner.classList.remove("hidden");
+          submitBtn.disabled = true;
+          return "BLOCKED";
+        } else {
+          warnings.push(`Capped Date (d: {match.Reason})`);
+          validationFlag = "REVIEW - Capped Day";
+        }
+      }
     }
+
+    // 2. Check Shift Shrinkage Cap (15%) on FromDate
+    if (fromDate && ["CL", "SL", "EL", "ML", "CO", "LOP"].includes(type)) {
+      const activeCount = state.agents.filter(a => String(a.Status).toLowerCase() === "active").length || 1;
+      const alreadyOff = state.leaves.filter(l =>
+        String(l.Status).startsWith("Approved") && l.FromDate <= fromDate && l.ToDate >= fromDate
+      ).length;
+      if ((alreadyOff + 1) / activeCount > SHRINKAGE_CAP) {
+        warnings.push("Daily shift shrinkage exceeds 15% cap — flagged for Manager review.");
+        if (validationFlag === "Clear") validationFlag = "REVIEW - Shift Cap";
+      }
+    }
+
+    // 3. Check Balance & Auto-LOP Warning
+    const availMap = { CL: bal.clRem, SL: bal.slRem, EL: bal.elRem, ML: bal.mlRem, CO: bal.coRem };
+    if (availMap[type] !== undefined && days > availMap[type]) {
+      const lopEst = (days - availMap[type]).toFixed(1);
+      warnings.push(`Insufficient type balance ({availMap[type].toFixed(1)} available). If approved, \${lopEst} day(s) will be deducted as LOP.`);
+    }
+
+    if (warnings.length > 0) {
+      warnBanner.innerHTML = warnings.join("<br>");
+      warnBanner.classList.remove("hidden");
+    }
+
+    return validationFlag;
   }
 
   function renderAgentDashboard() {
@@ -609,8 +642,9 @@
     const bal = getAgentBalances(ag);
 
     document.getElementById("mlOption").disabled = !bal.isFemale;
-    document.getElementById("mlCard").classList.toggle("hidden", !bal.isFemale);
+    document.getElementById("cardML").classList.toggle("hidden", !bal.isFemale);
 
+    // Punches
     const myPunches = state.punches.filter(p => p.AgentName === ag.Name);
     const openPunch = myPunches.find(p => !p.PunchOut);
     activePunchId = openPunch ? openPunch.PunchID : null;
@@ -618,42 +652,43 @@
     document.getElementById("btnPunchIn").disabled = !!openPunch;
     document.getElementById("btnPunchOut").disabled = !openPunch;
     document.getElementById("activeShiftStatus").textContent = openPunch
-      ? `Currently Punched In since ${openPunch.PunchIn} (${openPunch.Date})`
+      ? `Currently Punched In (\${openPunch.Mode}) since openPunch.PunchIn on {openPunch.Date}`
       : "You are currently Punched Out.";
 
     document.getElementById("agentPunchTable").innerHTML = myPunches.slice().reverse().map(p => `
-      <tr>
-        <td>${p.Date}</td>
-        <td>${p.PunchIn}</td>
-        <td>${p.PunchOut || "<em>Active</em>"}</td>
-        <td><strong>${p.DurationHours || "-"}</strong></td>
-      </tr>
+      <tr><td>\${p.Date}</td><td>p.Mode</td><td>{p.PunchIn}</td><td>\({p.PunchOut \vert{}\vert{} "<em>Active</em>"}</td><td><strong>\){p.DurationHours || "-"}</strong></td></tr>
     `).join("");
 
+    // Balances & Low Balance Alert (<= 2 days)
     document.getElementById("balCL").textContent = bal.clRem.toFixed(1);
-    document.getElementById("subCL").textContent = `Earned: ${bal.clTotal} | Used: ${ag.CL_Used || 0}`;
-
-    document.getElementById("balML").textContent = bal.mlRem.toFixed(1);
-    document.getElementById("subML").textContent = `Earned: ${bal.mlTotal} | Used: ${ag.ML_Used || 0}`;
+    document.getElementById("subCL").textContent = `Open: \({ag.CL_Open} \vert{} Used:\){ag.CL_Used}`;
+    document.getElementById("cardCL").classList.toggle("low-bal", bal.clRem <= 2);
 
     document.getElementById("balSL").textContent = bal.slRem.toFixed(1);
-    document.getElementById("subSL").textContent = `Earned: ${bal.slTotal} | Used: ${ag.SL_Used || 0}`;
+    document.getElementById("subSL").textContent = `Open: \({ag.SL_Open} \vert{} Used:\){ag.SL_Used}`;
+    document.getElementById("cardSL").classList.toggle("low-bal", bal.slRem <= 2);
+
+    document.getElementById("balEL").textContent = bal.elRem.toFixed(1);
+    document.getElementById("subEL").textContent = `Open: \({ag.EL_Open} \vert{} Used:\){ag.EL_Used}`;
+    document.getElementById("cardEL").classList.toggle("low-bal", bal.elRem <= 2);
+
+    document.getElementById("balML").textContent = bal.mlRem.toFixed(1);
+    document.getElementById("subML").textContent = `Accrued: \({bal.mlTotal} \vert{} Used:\){ag.ML_Used}`;
+
+    document.getElementById("balCO").textContent = bal.coRem.toFixed(1);
+    document.getElementById("subCO").textContent = `Open: \({ag.CO_Open} \vert{} Used:\){ag.CO_Used}`;
 
     document.getElementById("balLOP").textContent = ag.LOP_Days || 0;
 
+    // History
     const myLeaves = state.leaves.filter(l => l.AgentName === ag.Name);
     document.getElementById("agentLeaveHistory").innerHTML = myLeaves.slice().reverse().map(l => {
       const badgeClass = String(l.Status).startsWith("Approved") ? "Approved" : l.Status;
       return `
         <tr>
-          <td>${l.AppliedDate}</td>
-          <td><strong>${l.Type}</strong></td>
-          <td>${l.FromDate}</td>
-          <td>${l.ToDate}</td>
-          <td>${l.Days}</td>
-          <td>${l.Reason}</td>
-          <td><span class="badge badge-${badgeClass}">${l.Status}</span></td>
-          <td>${l.ReviewedBy || "—"}</td>
+          <td>l.AppliedDate</td><td><strong>{l.Type}</strong></td>
+          <td>l.FromDate</td><td>{l.ToDate}</td><td>l.Days</td><td>{l.Reason}</td>
+          <td><span class="badge badge-\${badgeClass}">l.Status</span></td><td>{l.ReviewedBy || "—"}</td>
         </tr>
       `;
     }).join("");
@@ -663,7 +698,10 @@
     const now = new Date();
     postAction({
       action: "punchIn",
+      agentId: currentUser.userObj.ID,
       agentName: currentUser.name,
+      team: currentUser.userObj.Team,
+      mode: document.getElementById("punchModeSelect").value,
       date: now.toISOString().split("T")[0],
       time: now.toTimeString().split(" ")[0]
     });
@@ -674,60 +712,23 @@
     const openPunch = state.punches.find(p => p.PunchID === activePunchId);
     const now = new Date();
     const outTimeStr = now.toTimeString().split(" ")[0];
-    const inDate = new Date(`${openPunch.Date}T${openPunch.PunchIn}`);
-    const diffHrs = Math.max(0, (now - inDate) / (1000 * 60 * 60)).toFixed(2);
+    const diffHrs = Math.max(0, (now - new Date(`openPunch.DateT{openPunch.PunchIn}`)) / 3600000).toFixed(2);
+    postAction({ action: "punchOut", punchId: activePunchId, time: outTimeStr, duration: `\({diffHrs} hrs` }); }  function submitLeave() { const flag = validateAgentRequest(); if (flag === "BLOCKED") return;  const type = document.getElementById("leaveTypeSelect").value; const fromDate = document.getElementById("leaveFrom").value; const toDate = document.getElementById("leaveTo").value \vert{}\vert{} fromDate; const days = document.getElementById("leaveDays").value; const reason = document.getElementById("leaveReason").value.trim();  if (!fromDate \vert{}\vert{} !days) { alert("Please enter From Date and Days."); return; }  postAction({ action: "applyLeave", appliedDate: new Date().toISOString().split("T")[0], agentId: currentUser.userObj.ID, agentName: currentUser.name, team: currentUser.userObj.Team, type, fromDate, toDate, days, reason, validationFlag: flag }); }  /* ---------------- ADMIN LOGIC ---------------- */ function switchAdminTab(tabId, btn) { ["adminDashTab", "adminAgentsTab", "adminPunchesTab", "adminBlackoutTab", "adminLeadsTab"].forEach(id => document.getElementById(id).classList.add("hidden")); document.getElementById(tabId).classList.remove("hidden"); document.querySelectorAll("#adminView .tab-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }  function renderAdminDashboard() { const snapDate = document.getElementById("snapshotDate").value; const activeAgents = state.agents.filter(a => String(a.Status).toLowerCase() === "active"); const presentToday = state.punches.filter(p => String(p.Date) === snapDate && ["Present", "WFH", "Half-Day"].includes(p.Mode)); const leavesToday = state.leaves.filter(l => String(l.Status).startsWith("Approved") && l.FromDate <= snapDate && l.ToDate >= snapDate && !["WFH", "Half-Day"].includes(l.Type)); const pendingAll = state.leaves.filter(l => l.Status === "Pending"); const flaggedAll = state.leaves.filter(l => l.ValidationFlag && l.ValidationFlag !== "Clear");  const shrinkPct = activeAgents.length ? ((leavesToday.length / activeAgents.length) * 100).toFixed(1) : 0;  document.getElementById("kpiActive").textContent = activeAgents.length; document.getElementById("kpiPresent").textContent = presentToday.length; document.getElementById("kpiLeaves").textContent = leavesToday.length; document.getElementById("kpiShrinkage").textContent = `\){shrinkPct}%`;
+    document.getElementById("kpiShrinkCard").classList.toggle("low-bal", Number(shrinkPct) > 15);
+    document.getElementById("kpiPending").textContent = pendingAll.length;
+    document.getElementById("kpiFlagged").textContent = flaggedAll.length;
 
-    postAction({
-      action: "punchOut",
-      punchId: activePunchId,
-      time: outTimeStr,
-      duration: `${diffHrs} hrs`
-    });
-  }
-
-  function submitLeave() {
-    const type = document.getElementById("leaveTypeSelect").value;
-    const fromDate = document.getElementById("leaveFrom").value;
-    const toDate = document.getElementById("leaveTo").value;
-    const days = document.getElementById("leaveDays").value;
-    const reason = document.getElementById("leaveReason").value.trim();
-
-    if (!fromDate || !toDate || !days) {
-      alert("Please fill in From Date, To Date, and Days.");
-      return;
-    }
-
-    postAction({
-      action: "applyLeave",
-      appliedDate: new Date().toISOString().split("T")[0],
-      agentName: currentUser.name,
-      type, fromDate, toDate, days, reason
-    });
-  }
-
-  /* ---------------- ADMIN FUNCTIONS ---------------- */
-  function switchAdminTab(tabId, btn) {
-    ["adminLeavesTab", "adminAgentsTab", "adminPunchesTab", "adminLeadsTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
-    document.getElementById(tabId).classList.remove("hidden");
-    document.querySelectorAll("#adminView .tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-  }
-
-  function renderAdminDashboard() {
-    // 1. Leaves Table
+    // 1. Leaves Queue
     document.getElementById("adminLeaveTable").innerHTML = state.leaves.slice().reverse().map(l => {
       const badgeClass = String(l.Status).startsWith("Approved") ? "Approved" : l.Status;
+      const flagBadge = l.ValidationFlag === "Clear" ? `<span class="badge badge-Approved">Clear</span>` : `<span class="badge badge-Warn">\${l.ValidationFlag}</span>`;
       return `
         <tr>
-          <td><strong>${l.AgentName}</strong></td>
-          <td>${l.Type}</td>
-          <td>${l.FromDate} to ${l.ToDate}</td>
-          <td>${l.Days}</td>
-          <td>${l.Reason}</td>
-          <td><span class="badge badge-${badgeClass}">${l.Status}</span></td>
-          <td>${l.ReviewedBy || "—"}</td>
-          <td>
-            ${l.Status === "Pending" ? `
+          <td><strong>\${l.AgentName}</strong></td><td>l.Team</td><td><strong>{l.Type}</strong></td>
+          <td>l.FromDate to {l.ToDate}</td><td>l.Days</td><td>{flagBadge}</td>
+          <td><span class="badge badge-\${badgeClass}">l.Status</span></td><td>{l.ReviewedBy || "—"}</td>
+          <td style="white-space:nowrap;">
+            \${l.Status === "Pending" ? `
               <button class="success sm" onclick="reviewLeave('${l.LeaveID}', 'Approved')">Approve</button>
               <button class="danger sm" onclick="reviewLeave('${l.LeaveID}', 'Rejected')">Reject</button>
             ` : "—"}
@@ -736,129 +737,5 @@
       `;
     }).join("");
 
-    // 2. Agents Table & Manual Punch Dropdown
-    document.getElementById("manPunchAgent").innerHTML = state.agents.map(a => `<option value="${a.Name}">${a.Name}</option>`).join("");
-
-    document.getElementById("adminAgentTable").innerHTML = state.agents.map((ag, idx) => {
-      const bal = getAgentBalances(ag);
-      return `
-        <tr>
-          <td>${ag.ID}</td>
-          <td><input type="text" id="agName_${idx}" value="${ag.Name}" style="width:125px;"></td>
-          <td>${ag.Gender}</td>
-          <td><input type="month" id="agJoin_${idx}" value="${ag.JoinMonth}" style="width:130px;"></td>
-          <td><strong>${bal.clRem.toFixed(1)}</strong> <small>(Used: <input type="number" step="0.5" id="agCL_${idx}" value="${ag.CL_Used}" style="width:50px;">)</small></td>
-          <td><strong>${bal.isFemale ? bal.mlRem.toFixed(1) : "N/A"}</strong> ${bal.isFemale ? `<small>(Used: <input type="number" step="0.5" id="agML_${idx}" value="${ag.ML_Used}" style="width:50px;">)</small>` : `<input type="hidden" id="agML_${idx}" value="0">`}</td>
-          <td><strong>${bal.slRem.toFixed(1)}</strong> <small>(Used: <input type="number" step="0.5" id="agSL_${idx}" value="${ag.SL_Used}" style="width:50px;">)</small></td>
-          <td><input type="number" step="0.5" id="agLOP_${idx}" value="${ag.LOP_Days}" style="width:60px; border-color:#dc2626;"></td>
-          <td style="white-space:nowrap;">
-            <button class="sm" onclick="saveAgentRow(${idx})">Save</button>
-            <button class="warning sm" onclick="resetUserPassword('agent', '${ag.Name}')">Reset PW</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    // 3. Punches Table
-    document.getElementById("adminPunchTable").innerHTML = state.punches.slice().reverse().map(p => `
-      <tr>
-        <td>${p.Date}</td>
-        <td><strong>${p.AgentName}</strong></td>
-        <td>${p.PunchIn}</td>
-        <td>${p.PunchOut || "<em>Active</em>"}</td>
-        <td>${p.DurationHours || "-"}</td>
-      </tr>
-    `).join("");
-
-    // 4. Team Leads & Managers Table
-    document.getElementById("adminLeadsTable").innerHTML = state.admins.map(adm => `
-      <tr>
-        <td>${adm.ID}</td>
-        <td><strong>${adm.Name}</strong></td>
-        <td>${adm.Designation}</td>
-        <td><button class="warning sm" onclick="resetUserPassword('admin', '${adm.Name}')">Reset PW</button></td>
-      </tr>
-    `).join("");
-  }
-
-  function reviewLeave(leaveId, newStatus) {
-    postAction({
-      action: "reviewLeave",
-      leaveId,
-      newStatus,
-      reviewedBy: `${currentUser.name} (${currentUser.userObj.Designation || "Admin"})`
-    });
-  }
-
-  function adminAddAgent() {
-    const id = document.getElementById("newAgId").value.trim();
-    const name = document.getElementById("newAgName").value.trim();
-    const gender = document.getElementById("newAgGender").value;
-    const shift = document.getElementById("newAgShift").value.trim() || "09:00 AM - 06:00 PM";
-    const joinMonth = document.getElementById("newAgJoin").value || new Date().toISOString().slice(0, 7);
-
-    if (!id || !name) { alert("Enter Agent ID and Name."); return; }
-    postAction({ action: "addAgent", id, name, gender, shift, joinMonth });
-  }
-
-  function adminAddLead() {
-    const id = document.getElementById("newAdmId").value.trim();
-    const name = document.getElementById("newAdmName").value.trim();
-    const designation = document.getElementById("newAdmRole").value;
-
-    if (!id || !name) { alert("Enter ID and Full Name."); return; }
-    postAction({ action: "addAdmin", id, name, designation });
-  }
-
-  function adminAddManualPunch() {
-    const agentName = document.getElementById("manPunchAgent").value;
-    const date = document.getElementById("manPunchDate").value;
-    const pIn = document.getElementById("manPunchIn").value;
-    const pOut = document.getElementById("manPunchOut").value;
-
-    if (!agentName || !date || !pIn || !pOut) { alert("Fill in all fields."); return; }
-
-    const start = new Date(`${date}T${pIn}:00`);
-    const end = new Date(`${date}T${pOut}:00`);
-    const diffHrs = Math.max(0, (end - start) / (1000 * 60 * 60)).toFixed(2);
-
-    postAction({
-      action: "manualPunch",
-      agentName,
-      date,
-      punchIn: `${pIn}:00`,
-      punchOut: `${pOut}:00`,
-      duration: `${diffHrs} hrs`
-    });
-  }
-
-  function saveAgentRow(idx) {
-    const ag = state.agents[idx];
-    postAction({
-      action: "updateAgent",
-      id: ag.ID,
-      name: document.getElementById(`agName_${idx}`).value.trim(),
-      gender: ag.Gender,
-      shift: ag.Shift,
-      joinMonth: document.getElementById(`agJoin_${idx}`).value,
-      clUsed: document.getElementById(`agCL_${idx}`).value,
-      mlUsed: document.getElementById(`agML_${idx}`).value,
-      slUsed: document.getElementById(`agSL_${idx}`).value,
-      lopDays: document.getElementById(`agLOP_${idx}`).value
-    });
-  }
-
-  function downloadFullReport() {
-    let csv = "Agent ID,Name,Gender,Join Month,CL Used,ML Used,SL Used,LOP Days\n";
-    state.agents.forEach(a => {
-      csv += `${a.ID},"${a.Name}",${a.Gender},${a.JoinMonth},${a.CL_Used},${a.ML_Used},${a.SL_Used},${a.LOP_Days}\n`;
-    });
-    const blob = new Blob([csv], { type: "text/csv" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Attendance_Leave_Report_${new Date().toISOString().split("T")[0]}.csv`;
-    link.click();
-  }
-</script>
-</body>
-</html>
+    // 2. Agents Roster
+    document.getElementById("manPunchAgent").innerHTML = state.agents.map(a => `<option value="a.Name">{a.Name
