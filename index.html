@@ -377,11 +377,11 @@
       </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" id="loginPass" placeholder="Default: Password@123" onkeydown="if(event.key==='Enter') handleLogin()">
+        <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter') handleLogin()">
       </div>
       <button style="width:100%; padding:0.75rem; font-size:0.95rem; margin-top:0.4rem;" onclick="handleLogin()">Sign In</button>
       <p style="font-size:0.78rem; color:var(--muted); text-align:center; margin:1.25rem 0 0;">
-        Forgot password? Contact your supervisor to reset it to <code>Password@123</code>.
+        Forgot password? Contact your supervisor to get a temporary password.
       </p>
     </div>
   </div>
@@ -602,7 +602,7 @@
 
       <!-- ADMIN TAB 2: ROSTER -->
       <div id="adminAgentsTab" class="card hidden">
-        <div class="card-header"><h3>Onboard New Agent <span style="font-weight:400; font-size:0.82rem; color:var(--text-secondary);">(Default PW: <code>Password@123</code>)</span></h3></div>
+        <div class="card-header"><h3>Onboard New Agent <span style="font-weight:400; font-size:0.82rem; color:var(--text-secondary);">(a temporary password is generated on save)</span></h3></div>
         <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
           <input type="text" id="newAgId" placeholder="ID (AGT-012)">
           <input type="text" id="newAgName" placeholder="Full Name">
@@ -719,7 +719,7 @@
 
       <!-- ADMIN TAB 5: ADMINS -->
       <div id="adminLeadsTab" class="card hidden">
-        <div class="card-header"><h3>Add Manager or Team Lead <span style="font-weight:400; font-size:0.82rem; color:var(--text-secondary);">(Default PW: <code>Password@123</code>)</span></h3></div>
+        <div class="card-header"><h3>Add Manager or Team Lead <span style="font-weight:400; font-size:0.82rem; color:var(--text-secondary);">(a temporary password is generated on save)</span></h3></div>
         <div class="grid-kpi" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
           <input type="text" id="newAdmId" placeholder="ID (ADM-06)">
           <input type="text" id="newAdmName" placeholder="Full Name">
@@ -740,8 +740,7 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNXdjeOPwe23eAIWTry4fBLSKJ54Xk5VY6FEX9HO0l03CXpN-ltKegbvM_6JTl50eE/exec";
-  const DEFAULT_PASS = "Password@123";
-  const SHRINKAGE_CAP = 0.15;
+    const SHRINKAGE_CAP = 0.15;
 
   let state = { admins: [], agents: [], punches: [], leaves: [], blackouts: [] };
   let currentUser = null;
@@ -806,15 +805,20 @@
     renderAdminDashboard();
   }
 
+  let token = null;
+  async function api(payload) {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(Object.assign({ token: token }, payload)) });
+    const data = await res.json();
+    if (data.code === "auth") { alert(data.message); logout(); throw new Error("auth"); }
+    return data;
+  }
+
   async function loadData() {
-    if (SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") {
-      alert("Please paste your Google Apps Script Web App URL into SCRIPT_URL inside index.html.");
-      return;
-    }
+    if (!token) return;
     showLoader(true);
     try {
-      const res = await fetch(SCRIPT_URL);
-      const data = await res.json();
+      const data = await api({ action: "getData" });
+      if (data.status !== "success") throw new Error(data.message || "Load failed");
       state.admins = data.admins || [];
       state.agents = data.agents || [];
       state.punches = data.punches || [];
@@ -832,7 +836,7 @@
         }
       }
     } catch (err) {
-      alert("Error connecting to Google Sheets: " + err.message);
+      if (err.message !== "auth") alert("Error connecting to Google Sheets: " + err.message);
     }
     showLoader(false);
   }
@@ -840,30 +844,14 @@
   async function postAction(payload) {
     showLoader(true);
     try {
-      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      const r = await api(payload);
+      if (r.status !== "success") alert(r.message || "Action failed.");
+      if (r.tempPassword) prompt("Temporary password for " + r.user + " (share it securely; they should change it after first login):", r.tempPassword);
       await loadData();
+      return r;
     } catch (err) {
-      alert("Action failed: " + err.message);
+      if (err.message !== "auth") alert("Action failed: " + err.message);
       showLoader(false);
-    }
-  }
-
-  function configureAdminTeamControls() {
-    const assigned = String(currentUser.userObj.Team || "All").trim();
-    const isSuper = assigned.toLowerCase() === "all";
-    document.getElementById("superTeamFilterWrap").classList.toggle("hidden", !isSuper);
-
-    if (!isSuper) {
-      document.getElementById("newAgTeam").value = assigned;
-      document.getElementById("newAgTeam").disabled = true;
-      document.getElementById("boTeam").value = assigned;
-      document.getElementById("boTeam").disabled = true;
-      document.getElementById("newAdmTeam").value = assigned;
-      document.getElementById("newAdmTeam").disabled = true;
-    } else {
-      document.getElementById("newAgTeam").disabled = false;
-      document.getElementById("boTeam").disabled = false;
-      document.getElementById("newAdmTeam").disabled = false;
     }
   }
 
@@ -871,44 +859,39 @@
     const role = document.getElementById("loginRole").value;
     const user = document.getElementById("loginUser").value.trim();
     const pass = document.getElementById("loginPass").value;
-
+    showLoader(true);
+    let r;
+    try {
+      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "login", role: role, name: user, password: pass }) });
+      r = await res.json();
+    } catch (err) { showLoader(false); alert("Could not reach the server: " + err.message); return; }
+    if (r.status !== "success") { showLoader(false); alert(r.message || "Invalid name or password."); return; }
+    token = r.token;
     await loadData();
-
+    const found = role === "admin" ? state.admins.find(a => String(a.Name).toLowerCase() === r.name.toLowerCase())
+                                   : state.agents.find(a => String(a.Name).toLowerCase() === r.name.toLowerCase());
+    if (!found) { alert("Account not found in data."); logout(); return; }
+    currentUser = { role: role, name: found.Name, userObj: found };
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appShell").classList.remove("hidden");
+    document.getElementById("userAvatar").textContent = getInitials(found.Name);
+    document.getElementById("welcomeUser").textContent = found.Name;
     if (role === "admin") {
-      const found = state.admins.find(a => String(a.Name).toLowerCase() === user.toLowerCase());
-      const storedPass = found ? (found.Password || DEFAULT_PASS) : null;
-      if (!found || pass !== storedPass) {
-        alert("Invalid Manager / Team Lead Name or Password!");
-        return;
-      }
-      currentUser = { role: "admin", name: found.Name, userObj: found };
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("adminView").classList.remove("hidden");
-      document.getElementById("userAvatar").textContent = getInitials(found.Name);
-      document.getElementById("welcomeUser").textContent = found.Name;
       document.getElementById("roleTag").textContent = found.Designation + " • " + found.Team;
       configureAdminTeamControls();
       renderAdminDashboard();
     } else {
-      const found = state.agents.find(a => String(a.Name).toLowerCase() === user.toLowerCase());
-      const storedPass = found ? (found.Password || DEFAULT_PASS) : null;
-      if (!found || pass !== storedPass) {
-        alert("Invalid Agent Name or Password!");
-        return;
-      }
-      currentUser = { role: "agent", name: found.Name, userObj: found };
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("agentView").classList.remove("hidden");
-      document.getElementById("userAvatar").textContent = getInitials(found.Name);
-      document.getElementById("welcomeUser").textContent = found.Name;
       document.getElementById("roleTag").textContent = found.ID + " • " + found.Team + " (" + found.Shift + ")";
       renderAgentDashboard();
     }
   }
 
   function logout() {
+    if (token) { fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "logout", token: token }) }).catch(() => {}); }
+    token = null;
+    state = { admins: [], agents: [], punches: [], leaves: [], blackouts: [] };
     currentUser = null;
     document.getElementById("loginPass").value = "";
     document.getElementById("appShell").classList.add("hidden");
@@ -931,21 +914,16 @@
     const oldP = document.getElementById("oldPassInput").value;
     const newP = document.getElementById("newPassInput").value.trim();
     const confP = document.getElementById("confirmPassInput").value.trim();
-    const actual = currentUser.userObj.Password || DEFAULT_PASS;
-
-    if (oldP !== actual) { alert("Current password is incorrect."); return; }
-    if (newP.length < 6) { alert("New password must be at least 6 characters."); return; }
+    if (newP.length < 8) { alert("New password must be at least 8 characters."); return; }
     if (newP !== confP) { alert("Passwords do not match."); return; }
-
     closePassModal();
-    await postAction({ action: "changePassword", role: currentUser.role, userName: currentUser.name, newPassword: newP });
-    alert("Password updated successfully!");
+    const r = await postAction({ action: "changePassword", oldPassword: oldP, newPassword: newP });
+    if (r && r.status === "success") alert("Password updated successfully!");
   }
 
   async function resetUserPassword(role, userName) {
-    if (!confirm("Reset " + userName + "'s password back to " + DEFAULT_PASS + "?")) return;
-    await postAction({ action: "changePassword", role: role, userName: userName, newPassword: DEFAULT_PASS });
-    alert(userName + "'s password reset to " + DEFAULT_PASS + ".");
+    if (!confirm("Reset " + userName + "'s password to a new temporary one?")) return;
+    await postAction({ action: "resetPassword", role: role, userName: userName });
   }
 
   function switchAgentTab(tabId, btn) {
